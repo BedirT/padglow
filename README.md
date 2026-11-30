@@ -29,9 +29,10 @@
 A bit of it was just for fun. A bit of it was that I wanted something nice to look at, not another grey settings
 window.
 
-But mostly I wanted three simple things. I wanted to know which controller is which. I wanted to see, clearly,
-what state each one is in while it charges. And I wanted to give them proper names, instead of four identical
-"Wireless Controller" entries.
+But mostly I wanted a few simple things. I wanted to know which controller is which. I wanted to see, clearly,
+what state each one is in while it charges. I wanted to give them proper names, instead of four identical
+"Wireless Controller" entries. And I didn't want to go digging through Windows' Bluetooth settings every time
+just to check on a controller.
 
 So that's Padglow.
 
@@ -39,48 +40,55 @@ So that's Padglow.
 
 <table>
   <tr>
-    <td width="36" valign="top"><img src="docs/icons/tag.svg" width="24" alt=""></td>
-    <td><b>Names for every controller.</b> Each one gets a name, a colour and a player number, so "the white one"
-      becomes <i>White Fang</i> or <i>Ghost</i>.</td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/tag.svg" width="40" alt=""><br>
+      <b>Names for every controller</b><br>
+      A name, a colour and a player number, so "the white one" becomes <i>White Fang</i>.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/find.svg" width="40" alt=""><br>
+      <b>Which one is this?</b><br>
+      Press any button on a controller and its card lights up with a little wiggle.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/icons/light.svg" width="40" alt=""><br>
+      <b>Matching lights</b><br>
+      The light bar glows in its Padglow colour and the player lights show its number.
+    </td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/icons/find.svg" width="24" alt=""></td>
-    <td><b>Which one is this?</b> Press any button on a controller and its card lights up and gives a little
-      wiggle.</td>
+    <td valign="top">
+      <img src="docs/icons/gamepad.svg" width="40" alt=""><br>
+      <b>Drawn like the real thing</b><br>
+      Set its real shell colour (white, red, …) and the drawing matches the controller in your hands.
+    </td>
+    <td valign="top">
+      <img src="docs/icons/battery.svg" width="40" alt=""><br>
+      <b>Clear battery</b><br>
+      A 10-bar meter, because that's how controllers report it, smoothed so it doesn't jump around.
+    </td>
+    <td valign="top">
+      <img src="docs/icons/bolt.svg" width="40" alt=""><br>
+      <b>Charging, with a finish time</b><br>
+      "Full in ~1 h 15 min", with the next bar pulsing. It learns how fast each controller charges.
+    </td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/icons/light.svg" width="24" alt=""></td>
-    <td><b>Matching lights.</b> The controller's light bar glows in its Padglow colour and the player lights show
-      its number, so the controller in your hands matches what's on screen.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/icons/gamepad.svg" width="24" alt=""></td>
-    <td><b>Drawn like the real thing.</b> Tell Padglow your controller's real shell colour (white, red, …) and
-      it's drawn that way, with its light glowing in its Padglow colour.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/icons/battery.svg" width="24" alt=""></td>
-    <td><b>Clear battery.</b> Controllers only report battery in 10% steps, so Padglow shows a 10-bar meter and
-      smooths out the little jumps up and down.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/icons/bolt.svg" width="24" alt=""></td>
-    <td><b>Charging, with a finish time.</b> "Full in ~1 h 15 min", and the next bar pulses so you can see it's
-      moving. It learns how fast each controller charges, separately for a PC port and a wall charger.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/icons/bell.svg" width="24" alt=""></td>
-    <td><b>A heads-up while you play.</b> A small see-through note slides into the top-right corner at 50, 30, 20
-      and 10%, then gets out of the way. It never takes focus from your game.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/icons/hello.svg" width="24" alt=""></td>
-    <td><b>Connect and charged pop-ups.</b> A little card when a controller connects or finishes charging.</td>
-  </tr>
-  <tr>
-    <td valign="top"><img src="docs/icons/tray.svg" width="24" alt=""></td>
-    <td><b>One quiet tray icon.</b> Click it for a flyout with all your controllers. A red dot means one is low,
-      an amber dot means one is charging.</td>
+    <td valign="top">
+      <img src="docs/icons/bell.svg" width="40" alt=""><br>
+      <b>A heads-up while you play</b><br>
+      A see-through note in the top-right at 50, 30, 20 and 10%. It never takes focus from your game.
+    </td>
+    <td valign="top">
+      <img src="docs/icons/hello.svg" width="40" alt=""><br>
+      <b>Connect and charged pop-ups</b><br>
+      A little card when a controller connects or finishes charging.
+    </td>
+    <td valign="top">
+      <img src="docs/icons/tray.svg" width="40" alt=""><br>
+      <b>One quiet tray icon</b><br>
+      Click it for all your controllers. A red dot means one is low, amber means one is charging.
+    </td>
   </tr>
 </table>
 
