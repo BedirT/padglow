@@ -11,6 +11,7 @@
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-8E6CFF?style=flat-square&logo=dotnet&logoColor=white">
   <img alt="PS5 controllers" src="https://img.shields.io/badge/controllers-DualSense%20%26%20Edge-2BB673?style=flat-square">
   <img alt="No drivers needed" src="https://img.shields.io/badge/drivers-none%20needed-FFB020?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-FF5A5F?style=flat-square"></a>
 </p>
 
 ---
@@ -76,7 +77,7 @@ You'll need Windows 10 or 11 and the [.NET 8 Desktop Runtime](https://dotnet.mic
 There's no installer yet, so for now you build it yourself. It takes about a minute:
 
 ```powershell
-git clone https://github.com/<you>/padglow.git
+git clone https://github.com/BedirT/padglow.git
 cd padglow
 dotnet publish -c Release -o "$env:LOCALAPPDATA\Programs\Padglow"
 & "$env:LOCALAPPDATA\Programs\Padglow\padglow.exe"
@@ -124,6 +125,15 @@ For the curious: Padglow talks to the controllers directly over HID. No drivers,
   everyone who worked that out.
 
 The app is C# / WPF on .NET 8. Run `padglow.exe --selftest result.txt` to check the battery and charging logic.
+
+## Want to help?
+
+Ideas, bug reports and pull requests are all welcome. If your controller does something odd, open an issue and
+tell me which controller it is and whether it was on USB or Bluetooth. That usually gets to the bottom of it.
+
+## License
+
+[MIT](LICENSE). Use it, change it, share it.
 
 ## Thanks
 
