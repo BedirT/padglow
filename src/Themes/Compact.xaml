@@ -1,0 +1,122 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Padglow">
+    <!-- Shared pieces for the tray flyout and the corner pop-ups. -->
+
+    <BooleanToVisibilityConverter x:Key="FlyoutBoolToVis"/>
+
+    <ImageBrush x:Key="ControllerMask" ImageSource="/padglow;component/assets/controller-mask.png" Stretch="Uniform"/>
+    <ImageBrush x:Key="ControllerFillMask" ImageSource="/padglow;component/assets/controller-fill.png" Stretch="Uniform"/>
+
+    <!--
+        The controller drawing, used everywhere. Mirrors the real thing: the shell in the controller's real
+        colour (white, red, ...) and its light, glowing through the touchpad cut-out, in the padglow colour.
+        Drawn on the mask's own 256x169 grid and scaled with a Viewbox; set Width/Height where it's used.
+    -->
+    <DataTemplate x:Key="PadGlyph" DataType="{x:Type local:PadViewModel}">
+        <Viewbox Stretch="Uniform" ToolTip="{Binding BodyName}">
+            <Grid Width="256" Height="169">
+                <!-- Dark sticks / buttons / d-pad, seen through the shell's holes; carries the outline shadow -->
+                <Rectangle Fill="{Binding DetailBrush}" OpacityMask="{StaticResource ControllerFillMask}">
+                    <Rectangle.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="3" Direction="270" Opacity="0.22"/>
+                    </Rectangle.Effect>
+                </Rectangle>
+                <!-- Light: under the touchpad hole (x 85-170, y 15-65), a little larger so no gap shows -->
+                <Rectangle HorizontalAlignment="Left" VerticalAlignment="Top" Margin="80,10,0,0" Width="96" Height="61"
+                           RadiusX="12" RadiusY="12" Fill="{Binding LightBrush}"/>
+                <!-- Shell -->
+                <Rectangle Fill="{Binding IllustrationBrush}" OpacityMask="{StaticResource ControllerMask}"/>
+            </Grid>
+        </Viewbox>
+    </DataTemplate>
+
+    <!-- Thin 10-step meter segment -->
+    <DataTemplate x:Key="MiniSegment" DataType="{x:Type local:Segment}">
+        <Border x:Name="Bar" Height="5" CornerRadius="2" Margin="0,0,2,0" Background="{Binding Fill}"/>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Pulse}" Value="True">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="Pulse">
+                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity"
+                                             From="1" To="0.15" Duration="0:0:0.9"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <StopStoryboard BeginStoryboardName="Pulse"/>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <ItemsPanelTemplate x:Key="MeterPanel">
+        <UniformGrid Rows="1" Columns="10"/>
+    </ItemsPanelTemplate>
+
+    <!-- One controller as a compact row -->
+    <DataTemplate x:Key="CompactPadRow" DataType="{x:Type local:PadViewModel}">
+        <Border x:Name="Row" Background="{Binding CardBrush}" CornerRadius="12" Padding="12,10" Margin="0,0,0,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PadGlyph}"
+                                  Width="38" Height="25" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock x:Name="Glyph" Text="{Binding StatusGlyph}" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                   Margin="0,1,5,0" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="Status" Text="{Binding StatusText}" FontSize="11.5" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="76">
+                    <TextBlock HorizontalAlignment="Right" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold">
+                        <Run Text="{Binding Approx, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/><Run
+                             x:Name="Number" Text="{Binding BatteryNumber, Mode=OneWay}" FontSize="17"/><Run Text="%" FontSize="11"
+                             Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Segments}" ItemTemplate="{StaticResource MiniSegment}"
+                                  ItemsPanel="{StaticResource MeterPanel}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsConnected}" Value="False">
+                <Setter TargetName="Row" Property="Opacity" Value="0.7"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsCharging}" Value="True">
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource ChargingBrush}"/>
+                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource ChargingBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsFull}" Value="True">
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource FullBrush}"/>
+                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource FullBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsLow}" Value="True">
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource LowBrush}"/>
+                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource LowBrush}"/>
+                <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource LowBrush}"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Floating panel chrome (flyout + pop-ups) -->
+    <Style x:Key="PanelBorder" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PopupBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Margin" Value="18"/>
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.28"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

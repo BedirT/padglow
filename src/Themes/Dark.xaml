@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Soft charcoal dark palette. Controller colours provide the personality; chrome stays quiet. -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#141416"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1E1E21"/>
+    <SolidColorBrush x:Key="NeutralCardBrush" Color="#1E1E21"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F2F0EC"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A3A09A"/>
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#6E6B66"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="#2A2A2E"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#F2F0EC"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#141416"/>
+    <SolidColorBrush x:Key="ToggleOffStrokeBrush" Color="#6E6B66"/>
+    <SolidColorBrush x:Key="HoverFillBrush" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="PressedFillBrush" Color="#0CFFFFFF"/>
+    <SolidColorBrush x:Key="TextBoxFocusBrush" Color="#1A1A1D"/>
+    <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#232327"/>
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="#34343A"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#40FFFFFF"/>
+    <SolidColorBrush x:Key="ChargingBrush" Color="#F5B83D"/>
+    <SolidColorBrush x:Key="FullBrush" Color="#5BD17F"/>
+    <SolidColorBrush x:Key="LowBrush" Color="#FF6B57"/>
+    <SolidColorBrush x:Key="CloseHoverBrush" Color="#E5484D"/>
+    <SolidColorBrush x:Key="AlertBackgroundBrush" Color="#D01A1A1D"/>
+    <SolidColorBrush x:Key="BodyRingBrush" Color="#33FFFFFF"/>
+</ResourceDictionary>

@@ -1,0 +1,46 @@
+<Window x:Class="Padglow.ToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Padglow"
+        Title="Padglow" Width="380" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" Topmost="True" ResizeMode="NoResize" ShowActivated="False" Focusable="False"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <ItemsControl x:Name="List" Focusable="False" Margin="0,8,0,8">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type local:ToastItem}">
+                <Border Style="{StaticResource PanelBorder}" Margin="18,4,18,4" Padding="12,10,12,4" Cursor="Hand"
+                        MouseLeftButtonUp="Item_Click" ToolTip="Open Padglow">
+                    <StackPanel>
+                        <DockPanel Margin="4,0,2,8">
+                            <TextBlock DockPanel.Dock="Right" Text="Padglow" FontSize="11"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="HeadGlyph" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
+                                           FontSize="12" Margin="0,1,7,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" FontSize="12.5"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <ContentPresenter Content="{Binding Pad}" ContentTemplate="{StaticResource CompactPadRow}"/>
+                    </StackPanel>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Kind}" Value="Low">
+                        <Setter TargetName="HeadGlyph" Property="Foreground" Value="{DynamicResource LowBrush}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Kind}" Value="Full">
+                        <Setter TargetName="HeadGlyph" Property="Foreground" Value="{DynamicResource FullBrush}"/>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Kind}" Value="Connected">
+                        <Setter TargetName="HeadGlyph" Property="Foreground" Value="{Binding Pad.IdentityBrush}"/>
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</Window>

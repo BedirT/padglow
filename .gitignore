@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+publish/
+
+# IDE / user files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Design working files (concept sheets, earlier logo attempts). Only the originals the app uses are kept.
+assets/source/*
+!assets/source/padglow-logo.png
+!assets/source/padglow-controller-mask.png

@@ -1,0 +1,203 @@
+using System.Drawing;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Padglow;
+
+/// <summary>What we remember about one physical controller, keyed by its MAC address.</summary>
+internal sealed class PadRecord
+{
+    public string Name { get; set; } = "";
+    public int Color { get; set; }
+    /// <summary>Stable 1-based slot. Picks the tray icon (so Windows remembers its taskbar position) and default colour.</summary>
+    public int Slot { get; set; }
+    public string Model { get; set; } = "";
+    public int LastBattery { get; set; } = -1;
+    public ChargeState LastCharge { get; set; }
+    public DateTime? LastSeenUtc { get; set; }
+    /// <summary>Old single learned value (v0.2); no longer used, kept so older files still load.</summary>
+    public double ChargeMinutesPerStep { get; set; }
+    /// <summary>Recent measured 10% charge steps (minutes) while plugged into a PC (USB data link).</summary>
+    public List<double> ChargeStepsPc { get; set; } = new();
+    /// <summary>Recent measured 10% charge steps (minutes) on a charger / power bank (Bluetooth link).</summary>
+    public List<double> ChargeStepsCharger { get; set; } = new();
+    /// <summary>The controller's physical shell colour (a <see cref="BodyColours"/> key), "" = not set.</summary>
+    public string Body { get; set; } = "";
+}
+
+/// <summary>Physical controller shell colours, picked by the user (the controller doesn't report it).</summary>
+internal static class BodyColours
+{
+    public sealed record Entry(string Key, string Name, Color Colour);
+
+    public static readonly Entry[] All =
+    {
+        new("white", "White", Color.FromArgb(0xF4, 0xF3, 0xF0)),
+        new("black", "Black", Color.FromArgb(0x22, 0x23, 0x28)),
+        new("red", "Red", Color.FromArgb(0xC8, 0x20, 0x2F)),
+        new("blue", "Blue", Color.FromArgb(0x3A, 0x5B, 0xD9)),
+        new("pink", "Pink", Color.FromArgb(0xF3, 0xA6, 0xC0)),
+        new("purple", "Purple", Color.FromArgb(0x5B, 0x3E, 0x9C)),
+        new("grey", "Grey", Color.FromArgb(0x8E, 0x91, 0x96)),
+        new("silver", "Silver", Color.FromArgb(0xC7, 0xCB, 0xD1)),
+    };
+
+    public static Entry? Find(string? key) => All.FirstOrDefault(e => e.Key == key);
+}
+
+internal sealed class AppSettings
+{
+    /// <summary>Set the controller's light bar and player LEDs to its padglow colour/number.</summary>
+    public bool SyncLights { get; set; } = true;
+    public bool ChargeTipDismissed { get; set; }
+    /// <summary>Small corner pop-up when a controller connects, runs low or finishes charging.</summary>
+    public bool ShowPopups { get; set; } = true;
+    /// <summary>Quick translucent top-right alert when a controller drops past 50/30/20/10%.</summary>
+    public bool BatteryAlerts { get; set; } = true;
+}
+
+internal sealed class StoreData
+{
+    public Dictionary<string, PadRecord> Pads { get; set; } = new();
+    public AppSettings Settings { get; set; } = new();
+}
+
+/// <summary>Names, colours and last-known battery, saved to %APPDATA%\Padglow\pads.json.</summary>
+internal sealed class Store
+{
+    public static readonly Color[] Palette =
+    {
+        Color.FromArgb(0x4C, 0x7D, 0xFF), // blue
+        Color.FromArgb(0xFF, 0x5A, 0x5F), // coral red
+        Color.FromArgb(0x2B, 0xB6, 0x73), // green
+        Color.FromArgb(0xFF, 0xB0, 0x20), // amber
+        Color.FromArgb(0x8E, 0x6C, 0xFF), // violet
+        Color.FromArgb(0x22, 0xB8, 0xCF), // cyan
+        Color.FromArgb(0xFF, 0x7A, 0x2F), // orange
+        Color.FromArgb(0xF0, 0x62, 0xA8), // pink
+    };
+
+    // First-version palette, migrated to the one above on load.
+    private static readonly int[] OldPalette =
+    {
+        Color.FromArgb(0x3B, 0x82, 0xF6).ToArgb(), Color.FromArgb(0xEF, 0x44, 0x44).ToArgb(),
+        Color.FromArgb(0x22, 0xC5, 0x5E).ToArgb(), Color.FromArgb(0xF5, 0x9E, 0x0B).ToArgb(),
+        Color.FromArgb(0xA8, 0x55, 0xF7).ToArgb(), Color.FromArgb(0x06, 0xB6, 0xD4).ToArgb(),
+        Color.FromArgb(0xF9, 0x73, 0x16).ToArgb(), Color.FromArgb(0xEC, 0x48, 0x99).ToArgb(),
+    };
+
+    public AppSettings Settings => _data.Settings;
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    private readonly object _gate = new();
+    private readonly string _path;
+    private StoreData _data = new();
+    private bool _dirty;
+
+    public Store()
+    {
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var dir = Path.Combine(appData, "Padglow");
+        Directory.CreateDirectory(dir);
+        _path = Path.Combine(dir, "pads.json");
+
+        // The app used to be called padwatch: bring its saved controllers along once.
+        var legacy = Path.Combine(appData, "padwatch", "pads.json");
+        if (!File.Exists(_path) && File.Exists(legacy))
+        {
+            try { File.Copy(legacy, _path); } catch (IOException) { }
+        }
+        Load();
+    }
+
+    public string FilePath => _path;
+
+    private void Load()
+    {
+        if (!File.Exists(_path)) return;
+        try
+        {
+            _data = JsonSerializer.Deserialize<StoreData>(File.ReadAllText(_path), JsonOptions) ?? new StoreData();
+        }
+        catch (Exception)
+        {
+            // Keep the unreadable file for reference and start fresh rather than crash.
+            try { File.Copy(_path, _path + ".broken", overwrite: true); } catch (IOException) { }
+            _data = new StoreData();
+        }
+        _data.Pads = new Dictionary<string, PadRecord>(_data.Pads, StringComparer.OrdinalIgnoreCase);
+        _data.Settings ??= new AppSettings();
+        foreach (var record in _data.Pads.Values)
+        {
+            int old = Array.IndexOf(OldPalette, record.Color);
+            if (old >= 0) record.Color = Palette[old].ToArgb();
+        }
+    }
+
+    public List<KeyValuePair<string, PadRecord>> All()
+    {
+        lock (_gate) return _data.Pads.ToList();
+    }
+
+    public PadRecord GetOrCreate(string id, string model)
+    {
+        lock (_gate)
+        {
+            if (_data.Pads.TryGetValue(id, out var existing)) return existing;
+            var used = _data.Pads.Values.Select(p => p.Slot).ToHashSet();
+            int slot = 1;
+            while (used.Contains(slot)) slot++;
+            var record = new PadRecord
+            {
+                Name = $"Pad {slot}",
+                Slot = slot,
+                Color = Palette[(slot - 1) % Palette.Length].ToArgb(),
+                Model = model,
+            };
+            _data.Pads[id] = record;
+            _dirty = true;
+            return record;
+        }
+    }
+
+    public void Forget(string id)
+    {
+        lock (_gate)
+        {
+            _data.Pads.Remove(id);
+            _dirty = true;
+        }
+        SaveIfDirty();
+    }
+
+    public void MarkDirty()
+    {
+        lock (_gate) _dirty = true;
+    }
+
+    public void SaveIfDirty()
+    {
+        string json;
+        lock (_gate)
+        {
+            if (!_dirty) return;
+            _dirty = false;
+            json = JsonSerializer.Serialize(_data, JsonOptions);
+        }
+        try
+        {
+            var tmp = _path + ".tmp";
+            File.WriteAllText(tmp, json);
+            File.Move(tmp, _path, overwrite: true);
+        }
+        catch (IOException)
+        {
+            MarkDirty(); // try again next time
+        }
+    }
+}
