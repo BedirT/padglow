@@ -7,6 +7,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/BedirT/padglow/releases/latest/download/Padglow-win-x64.zip">
+    <img alt="Download Padglow for Windows" src="https://img.shields.io/badge/Download-Padglow%20for%20Windows-4C7DFF?style=for-the-badge&logo=windows&logoColor=white">
+  </a>
+  <br>
+  <sub><a href="https://github.com/BedirT/padglow/releases/latest">Release notes and older versions</a></sub>
+</p>
+
+<p align="center">
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-4C7DFF?style=flat-square&logo=windows&logoColor=white">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-8E6CFF?style=flat-square&logo=dotnet&logoColor=white">
   <img alt="PS5 controllers" src="https://img.shields.io/badge/controllers-DualSense%20%26%20Edge-2BB673?style=flat-square">
@@ -16,36 +24,65 @@
 
 ---
 
-## The story
+## Why I made this
 
-It started on a couch, with four PS5 controllers and an old football game.
+A bit of it was just for fun. A bit of it was that I wanted something nice to look at, not another grey settings
+window.
 
-Three of the controllers are white and one is red, and every so often one of them would just die in the middle
-of a match. Windows had no idea which pad was which, and it definitely couldn't tell me how much battery any of
-them had left. So we'd swap, plug in a cable, lose track again, and repeat.
+But mostly I wanted three simple things. I wanted to know which controller is which. I wanted to see, clearly,
+what state each one is in while it charges. And I wanted to give them proper names, instead of four identical
+"Wireless Controller" entries.
 
-I wanted something tiny: a little icon in the tray that tells me, at a glance, which controller is which and when
-it needs charging. It grew a bit from there. The controllers now light up in their own colours, there's a gentle
-heads-up before one runs flat mid-game, and it even guesses how long until a charging pad is full.
-
-That's Padglow. It's small, it stays out of the way, and it's made for nights with friends on the couch.
+So that's Padglow.
 
 ## What it does
 
-- 🎮 **Every controller at a glance.** Each one gets a name, a colour and a player number, so "the white one"
-  becomes *White Fang* and *Ghost*.
-- 💡 **Matching lights.** The controller's light bar glows in its Padglow colour and the player lights show its
-  number, so the pad in your hands matches what's on screen.
-- 🔋 **Honest battery.** Controllers only report battery in 10% steps, so Padglow shows them as a 10-bar meter
-  and smooths out the little jumps up and down.
-- ⚡ **Charging, with a finish time.** "Full in ~1 h 15 min". It learns how fast each controller charges, and
-  keeps separate speeds for a PC port and a wall charger.
-- 🔔 **Heads-up while you play.** A small see-through note slides into the top-right corner at 50, 30, 20 and
-  10%, then gets out of the way. It never steals focus from your game.
-- 👋 **Hello and goodbye pop-ups.** A little card when a controller connects or finishes charging.
-- 🫧 **One quiet tray icon.** Click it for a flyout with all your controllers; a red dot means one is low, an
-  amber dot means one is charging.
-- 👀 **"Which one is this?"** Press any button on a controller and its card lights up and gives a little wiggle.
+<table>
+  <tr>
+    <td width="36" valign="top"><img src="docs/icons/tag.svg" width="24" alt=""></td>
+    <td><b>Names for every controller.</b> Each one gets a name, a colour and a player number, so "the white one"
+      becomes <i>White Fang</i> or <i>Ghost</i>.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/find.svg" width="24" alt=""></td>
+    <td><b>Which one is this?</b> Press any button on a controller and its card lights up and gives a little
+      wiggle.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/light.svg" width="24" alt=""></td>
+    <td><b>Matching lights.</b> The controller's light bar glows in its Padglow colour and the player lights show
+      its number, so the controller in your hands matches what's on screen.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/gamepad.svg" width="24" alt=""></td>
+    <td><b>Drawn like the real thing.</b> Tell Padglow your controller's real shell colour (white, red, …) and
+      it's drawn that way, with its light glowing in its Padglow colour.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/battery.svg" width="24" alt=""></td>
+    <td><b>Clear battery.</b> Controllers only report battery in 10% steps, so Padglow shows a 10-bar meter and
+      smooths out the little jumps up and down.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/bolt.svg" width="24" alt=""></td>
+    <td><b>Charging, with a finish time.</b> "Full in ~1 h 15 min", and the next bar pulses so you can see it's
+      moving. It learns how fast each controller charges, separately for a PC port and a wall charger.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/bell.svg" width="24" alt=""></td>
+    <td><b>A heads-up while you play.</b> A small see-through note slides into the top-right corner at 50, 30, 20
+      and 10%, then gets out of the way. It never takes focus from your game.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/hello.svg" width="24" alt=""></td>
+    <td><b>Connect and charged pop-ups.</b> A little card when a controller connects or finishes charging.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/icons/tray.svg" width="24" alt=""></td>
+    <td><b>One quiet tray icon.</b> Click it for a flyout with all your controllers. A red dot means one is low,
+      an amber dot means one is charging.</td>
+  </tr>
+</table>
 
 ## A quick look
 
@@ -71,19 +108,15 @@ That's Padglow. It's small, it stays out of the way, and it's made for nights wi
 
 ## Getting started
 
-You'll need Windows 10 or 11 and the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)
-(most gaming PCs already have it).
+You'll need Windows 10 or 11 and the
+[.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (most gaming PCs already have it; if
+yours doesn't, Windows will offer to download it the first time you open Padglow).
 
-There's no installer yet, so for now you build it yourself. It takes about a minute:
-
-```powershell
-git clone https://github.com/BedirT/padglow.git
-cd padglow
-dotnet publish -c Release -o "$env:LOCALAPPDATA\Programs\Padglow"
-& "$env:LOCALAPPDATA\Programs\Padglow\padglow.exe"
-```
-
-(Building needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) rather than just the runtime.)
+1. **[Download Padglow-win-x64.zip](https://github.com/BedirT/padglow/releases/latest/download/Padglow-win-x64.zip)**
+   from the [latest release](https://github.com/BedirT/padglow/releases/latest).
+2. **Unzip it** somewhere it can stay, for example `%LOCALAPPDATA%\Programs\Padglow`.
+3. **Open `padglow.exe`.** It isn't code-signed, so Windows SmartScreen may say it "protected your PC". Click
+   *More info → Run anyway*.
 
 Then:
 
@@ -92,7 +125,18 @@ Then:
 2. **Give them names.** Click a name to rename it.
 3. **Pick colours.** Click the controller drawing to choose its light colour and its real shell colour.
 4. **Drag the tray icon** out of the `^` overflow onto your taskbar so it's always visible.
-5. Open ⚙️ settings and switch on **Start with Windows** if you like.
+5. Open settings (the gear in the title bar) and switch on **Start with Windows** if you like.
+
+### Building it yourself
+
+Prefer to build from source? You'll need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0):
+
+```powershell
+git clone https://github.com/BedirT/padglow.git
+cd padglow
+dotnet publish -c Release -o "$env:LOCALAPPDATA\Programs\Padglow"
+& "$env:LOCALAPPDATA\Programs\Padglow\padglow.exe"
+```
 
 ## Good to know
 
@@ -139,13 +183,13 @@ tell me which controller it is and whether it was on USB or Bluetooth. That usua
 
 - The Linux kernel `hid-playstation` driver and its authors, for documenting how these controllers talk.
 - The DS4Windows community, for years of making PlayStation controllers feel at home on Windows.
-- Everyone on the couch who lost a match to a dead controller. This one's for you.
 
 ---
 
 <sub>
-💜 <b>Built with Claude.</b> Padglow was designed and written together with Claude, Anthropic's AI assistant,
-as a pair programmer. The ideas, the testing on real controllers and the couch were very much human.
+<img src="docs/icons/spark.svg" width="14" alt="" align="absmiddle"> <b>Built with Claude.</b> Padglow was designed
+and written together with Claude, Anthropic's AI assistant, as a pair programmer. The ideas and the testing on real
+controllers were very much human.
 </sub>
 
 <sub>
