@@ -41,51 +41,51 @@ So that's Padglow.
 <table>
   <tr>
     <td width="33%" valign="top">
-      <img src="docs/icons/tag.svg" width="40" alt=""><br>
+      <img src="docs/icons/tag.svg" width="32" height="32" alt=""><br>
       <b>Names for every controller</b><br>
       A name, a colour and a player number, so "the white one" becomes <i>White Fang</i>.
     </td>
     <td width="33%" valign="top">
-      <img src="docs/icons/find.svg" width="40" alt=""><br>
+      <img src="docs/icons/scan-eye.svg" width="32" height="32" alt=""><br>
       <b>Which one is this?</b><br>
       Press any button on a controller and its card lights up with a little wiggle.
     </td>
     <td width="33%" valign="top">
-      <img src="docs/icons/light.svg" width="40" alt=""><br>
+      <img src="docs/icons/lightbulb.svg" width="32" height="32" alt=""><br>
       <b>Matching lights</b><br>
       The light bar glows in its Padglow colour and the player lights show its number.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <img src="docs/icons/gamepad.svg" width="40" alt=""><br>
+      <img src="docs/icons/gamepad-2.svg" width="32" height="32" alt=""><br>
       <b>Drawn like the real thing</b><br>
       Set its real shell colour (white, red, …) and the drawing matches the controller in your hands.
     </td>
     <td valign="top">
-      <img src="docs/icons/battery.svg" width="40" alt=""><br>
+      <img src="docs/icons/battery-medium.svg" width="32" height="32" alt=""><br>
       <b>Clear battery</b><br>
       A 10-bar meter, because that's how controllers report it, smoothed so it doesn't jump around.
     </td>
     <td valign="top">
-      <img src="docs/icons/bolt.svg" width="40" alt=""><br>
+      <img src="docs/icons/battery-charging.svg" width="32" height="32" alt=""><br>
       <b>Charging, with a finish time</b><br>
       "Full in ~1 h 15 min", with the next bar pulsing. It learns how fast each controller charges.
     </td>
   </tr>
   <tr>
     <td valign="top">
-      <img src="docs/icons/bell.svg" width="40" alt=""><br>
+      <img src="docs/icons/bell-ring.svg" width="32" height="32" alt=""><br>
       <b>A heads-up while you play</b><br>
       A see-through note in the top-right at 50, 30, 20 and 10%. It never takes focus from your game.
     </td>
     <td valign="top">
-      <img src="docs/icons/hello.svg" width="40" alt=""><br>
+      <img src="docs/icons/bluetooth-connected.svg" width="32" height="32" alt=""><br>
       <b>Connect and charged pop-ups</b><br>
       A little card when a controller connects or finishes charging.
     </td>
     <td valign="top">
-      <img src="docs/icons/tray.svg" width="40" alt=""><br>
+      <img src="docs/icons/panel-bottom.svg" width="32" height="32" alt=""><br>
       <b>One quiet tray icon</b><br>
       Click it for all your controllers. A red dot means one is low, amber means one is charging.
     </td>
@@ -191,11 +191,12 @@ tell me which controller it is and whether it was on USB or Bluetooth. That usua
 
 - The Linux kernel `hid-playstation` driver and its authors, for documenting how these controllers talk.
 - The DS4Windows community, for years of making PlayStation controllers feel at home on Windows.
+- [Lucide](https://lucide.dev) for the icons in this README ([ISC license](docs/icons/LUCIDE-LICENSE.txt)).
 
 ---
 
 <sub>
-<img src="docs/icons/spark.svg" width="14" alt="" align="absmiddle"> <b>Built with Claude.</b> Padglow was designed
+<img src="docs/icons/sparkles.svg" width="14" height="14" alt="" align="absmiddle"> <b>Built with Claude.</b> Padglow was designed
 and written together with Claude, Anthropic's AI assistant, as a pair programmer. The ideas and the testing on real
 controllers were very much human.
 </sub>
