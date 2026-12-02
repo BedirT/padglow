@@ -170,8 +170,8 @@ on as normal. If you use DS4Windows' *Hide DS4 Controller* (HidHide), add `padgl
 **Fullscreen games.** The in-game alert shows on top of borderless and windowed games. Games in true exclusive
 fullscreen can hide any overlay, so switch those to borderless if you want the alerts.
 
-**Why "~45%"?** The controller only knows its battery in 10% steps (and estimates it from voltage), so Padglow
-shows the middle of the step and is honest about it with a little `~`.
+**Why does it say 45%, and never 43%?** The controller only knows its battery in 10% steps (and estimates it from
+voltage), so Padglow shows the middle of the step. 45% means somewhere between 40 and 50.
 
 **Where's my stuff?** Names, colours and learned charging speeds live in `%APPDATA%\Padglow\pads.json`.
 
