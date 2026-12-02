@@ -25,6 +25,7 @@ internal sealed class PadReader : IDisposable
     private volatile bool _disposed;
     private bool _askedForFullReports;
     private DateTime _lastTouch;
+    private readonly LinkQualityMeter _quality = new();
 
     // Light requests are queued here and written from the reader thread, between reads
     // (synchronous handles serialise I/O, so writing from another thread would wait on the read anyway).
@@ -125,6 +126,7 @@ internal sealed class PadReader : IDisposable
             state.OfflineFor = state.LastSeenUtc == default ? TimeSpan.MaxValue : now - state.LastSeenUtc;
             state.PendingLevel = -1;
             state.RawLevel = -1; // no reading yet this connection
+            state.Quality = null;
         }
         state.Link = Link;
         state.LastSeenUtc = now;
@@ -266,6 +268,9 @@ internal sealed class PadReader : IDisposable
         }
         if (offset < 0 || length < offset + 53) return;
         if (CaptureRaw) LastRawHex = Convert.ToHexString(report, 0, Math.Min(length, offset + 56));
+
+        // Connection quality: report timing + the controller's own 8-bit report counter (offset 6).
+        if (_quality.Add(report[offset + 6]) is { } quality) state.Quality = quality;
 
         byte buttons0 = report[offset + 7]; // d-pad (low nibble, 8 = centred) + face buttons
         byte buttons1 = report[offset + 8]; // shoulders, triggers, create/options, stick clicks

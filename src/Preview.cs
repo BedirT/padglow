@@ -109,6 +109,9 @@ internal sealed class DemoSource : IPadSource
             Make("C3C3C3C3C3C3", "Couch", 3, 2, 10, ChargeState.Full, LinkType.Bluetooth, true, now),
             Make("D4D4D4D4D4D4", "Spare", 4, 3, 4, ChargeState.Discharging, LinkType.None, false, now.AddHours(-2)),
         };
+        _pads[0].Quality = new LinkQuality(4.0, 0.6, 0);
+        _pads[1].Quality = new LinkQuality(7.6, 5.2, 2.4);
+        _pads[2].Quality = new LinkQuality(4.1, 0.9, 0.1);
         string[] bodies = { "white", "red", "white", "white" };
         for (int i = 0; i < _pads.Count; i++) _pads[i].Record.Body = bodies[i];
     }

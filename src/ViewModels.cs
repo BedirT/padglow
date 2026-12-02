@@ -141,6 +141,13 @@ public sealed class PadViewModel : Observable
     /// <summary>Small right-aligned note under the meter ("next bar in ~6 min").</summary>
     public string Caption { get => _caption; private set => Set(ref _caption, value); }
     public string Subtitle { get => _subtitle; private set => Set(ref _subtitle, value); }
+    private string _qualityText = "", _qualityDetails = "";
+    private int _qualityLevel = -1;
+    /// <summary>"4.0 ms latency · steady" (empty when off).</summary>
+    public string QualityText { get => _qualityText; private set => Set(ref _qualityText, value); }
+    public string QualityDetails { get => _qualityDetails; private set => Set(ref _qualityDetails, value); }
+    /// <summary>-1 unknown, 0 steady, 1 a bit choppy, 2 choppy.</summary>
+    public int QualityLevel { get => _qualityLevel; private set => Set(ref _qualityLevel, value); }
     public string LinkGlyph { get => _linkGlyph; private set => Set(ref _linkGlyph, value); }
 
     private SolidColorBrush? _bodyBrush;
@@ -237,6 +244,10 @@ public sealed class PadViewModel : Observable
         }
 
         Subtitle = connected ? PadState.LinkText(s.Link) : s.Model;
+        var q = connected ? s.Quality : null;
+        QualityText = q is null ? (connected ? "measuring…" : "") : q.Short;
+        QualityDetails = q?.Details ?? "Measuring the connection…";
+        QualityLevel = q?.Level ?? -1;
         LinkGlyph = !connected ? "" : s.Link == LinkType.Usb ? "" : "";
     }
 

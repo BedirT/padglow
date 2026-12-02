@@ -140,6 +140,14 @@
                                     <TextBlock Text="{Binding Subtitle}" FontSize="12.5"
                                                Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
+                                <!-- Connection quality: latency between updates, with a coloured dot -->
+                                <StackPanel x:Name="QualityRow" Orientation="Horizontal" Margin="7,3,0,0"
+                                            Background="Transparent" ToolTip="{Binding QualityDetails}">
+                                    <Ellipse x:Name="QualityDot" Width="7" Height="7" Margin="1,1,6,0" VerticalAlignment="Center"
+                                             Fill="{DynamicResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{Binding QualityText}" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
                             </StackPanel>
 
                             <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE712;"
@@ -224,7 +232,17 @@
                     </DataTrigger.ExitActions>
                 </DataTrigger>
 
+                <DataTrigger Binding="{Binding QualityLevel}" Value="0">
+                    <Setter TargetName="QualityDot" Property="Fill" Value="{DynamicResource FullBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding QualityLevel}" Value="1">
+                    <Setter TargetName="QualityDot" Property="Fill" Value="{DynamicResource ChargingBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding QualityLevel}" Value="2">
+                    <Setter TargetName="QualityDot" Property="Fill" Value="{DynamicResource LowBrush}"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding IsConnected}" Value="False">
+                    <Setter TargetName="QualityRow" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="LinkIcon" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="NumberPanel" Property="Opacity" Value="0.45"/>
                     <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>

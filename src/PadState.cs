@@ -42,6 +42,9 @@ internal sealed class PadState
     public bool FreshConnection { get; set; }
     public TimeSpan OfflineFor { get; set; }
 
+    /// <summary>Connection quality, refreshed every couple of seconds (null until measured).</summary>
+    public LinkQuality? Quality { get; set; }
+
     /// <summary>When the current 10% step started while charging (default = not charging).</summary>
     public DateTime ChargeStepStartUtc { get; set; }
     /// <summary>True when we saw the step begin, so the elapsed time inside it is known.</summary>

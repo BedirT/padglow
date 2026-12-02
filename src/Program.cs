@@ -45,7 +45,7 @@ internal static class Program
         manager.ScanOnce();
         Thread.Sleep(1000);
         manager.SyncLights(force: true);
-        Thread.Sleep(1000);
+        Thread.Sleep(3000); // long enough for a connection-quality measurement
         var pads = manager.Snapshot().Select(p => new
         {
             id = p.MacDisplay,
@@ -57,6 +57,9 @@ internal static class Program
             battery = p.Battery,
             level = p.Level,
             rawLevel = p.RawLevel,
+            latencyMs = p.Quality is null ? (double?)null : Math.Round(p.Quality.IntervalMs, 2),
+            jitterMs = p.Quality is null ? (double?)null : Math.Round(p.Quality.JitterMs, 2),
+            lossPercent = p.Quality is null ? (double?)null : Math.Round(p.Quality.LossPercent, 2),
             charge = p.Charge.ToString(),
             colour = $"#{p.Record.Color & 0xFFFFFF:X6}",
             lastInputSecondsAgo = p.LastInputUtc == default ? (double?)null : Math.Round((DateTime.UtcNow - p.LastInputUtc).TotalSeconds, 1),
