@@ -16,8 +16,6 @@
                         MouseLeftButtonUp="Item_Click" ToolTip="Open Padglow">
                     <StackPanel>
                         <DockPanel Margin="4,0,2,8">
-                            <TextBlock DockPanel.Dock="Right" Text="Padglow" FontSize="11"
-                                       Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="HeadGlyph" Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}"
                                            FontSize="12" Margin="0,1,7,0" VerticalAlignment="Center"

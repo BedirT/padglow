@@ -146,6 +146,11 @@ public sealed class PadViewModel : Observable
     /// <summary>"4.0 ms latency · steady" (empty when off).</summary>
     public string QualityText { get => _qualityText; private set => Set(ref _qualityText, value); }
     public string QualityDetails { get => _qualityDetails; private set => Set(ref _qualityDetails, value); }
+    private string _qualityShort = "", _qualityGlyph = "";
+    /// <summary>"7 ms" for the compact card line.</summary>
+    public string QualityShort { get => _qualityShort; private set => Set(ref _qualityShort, value); }
+    /// <summary>Signal-bars icon for the compact card line.</summary>
+    public string QualityGlyph { get => _qualityGlyph; private set => Set(ref _qualityGlyph, value); }
     /// <summary>-1 unknown, 0 steady, 1 a bit choppy, 2 choppy.</summary>
     public int QualityLevel { get => _qualityLevel; private set => Set(ref _qualityLevel, value); }
     public string LinkGlyph { get => _linkGlyph; private set => Set(ref _linkGlyph, value); }
@@ -191,7 +196,7 @@ public sealed class PadViewModel : Observable
         IsFull = connected && charge == ChargeState.Full;
         IsLow = connected && charge == ChargeState.Discharging && level is >= 0 and <= 1;
         BatteryNumber = level < 0 ? "–" : level >= 10 ? "100" : (level * 10 + 5).ToString();
-        Approx = level is >= 0 and < 10 ? "~" : "";
+        Approx = ""; // the 10-bar meter already shows that battery comes in 10% steps
 
         UpdateVisuals(connected, level, charge);
 
@@ -208,17 +213,17 @@ public sealed class PadViewModel : Observable
                 case ChargeState.Charging when estimate is { ToppingOff: true } e:
                     StatusGlyph = "";
                     StatusText = $"Topping off · ~{ChargeEstimate.Format(e.Full)}";
-                    Caption = "almost full";
+                    Caption = "";
                     break;
                 case ChargeState.Charging when estimate is { } e:
                     StatusGlyph = "";
                     StatusText = $"Full in ~{ChargeEstimate.Format(e.Full)}";
-                    Caption = $"next bar ~{ChargeEstimate.Format(e.NextStep)}";
+                    Caption = $"+10% in ~{ChargeEstimate.Format(e.NextStep)}";
                     break;
                 case ChargeState.Full:
                     StatusGlyph = "";
                     StatusText = "Fully charged";
-                    Caption = "you can unplug";
+                    Caption = "";
                     break;
                 case ChargeState.Discharging when level is >= 0 and <= 1:
                     StatusGlyph = "";
@@ -246,6 +251,16 @@ public sealed class PadViewModel : Observable
         Subtitle = connected ? PadState.LinkText(s.Link) : s.Model;
         var q = connected ? s.Quality : null;
         QualityText = q is null ? (connected ? "measuring…" : "") : q.Short;
+        QualityShort = q is null ? (connected ? "…" : "") : $"{q.IntervalMs:0} ms";
+        // Segoe signal bars (1–5), more bars = better connection.
+        QualityGlyph = q is null ? "" : q.Score switch
+        {
+            >= 90 => "",
+            >= 80 => "",
+            >= 55 => "",
+            >= 30 => "",
+            _ => "",
+        };
         QualityDetails = q?.Details ?? "Measuring the connection…";
         QualityLevel = q?.Level ?? -1;
         LinkGlyph = !connected ? "" : s.Link == LinkType.Usb ? "" : "";

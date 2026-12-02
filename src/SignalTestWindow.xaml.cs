@@ -170,6 +170,7 @@ public partial class SignalTestWindow : Window
             // Cancel the running test; nothing is saved.
             _samples = null;
             ProgressFill.Width = 0;
+            ProgressTrack.Visibility = Visibility.Collapsed;
             TestButton.Content = "Test this spot (30 s)";
             SpotBox.IsEnabled = true;
             StatusText.Text = "Cancelled. Nothing was saved.";
@@ -186,6 +187,7 @@ public partial class SignalTestWindow : Window
         _samples = pads.ToDictionary(p => p.Id, _ => new List<LinkQuality?>());
         _testStartUtc = DateTime.UtcNow;
         TestButton.Content = "Cancel";
+        ProgressTrack.Visibility = Visibility.Visible;
         SpotBox.IsEnabled = false;
         _store.SaveIfDirty(); // seat labels
         StatusText.Text = $"Testing \"{_testSpot}\"… keep the controllers where they are.";
@@ -231,6 +233,7 @@ public partial class SignalTestWindow : Window
 
         _samples = null;
         ProgressFill.Width = 0;
+        ProgressTrack.Visibility = Visibility.Collapsed;
         TestButton.Content = "Test this spot (30 s)";
         SpotBox.IsEnabled = true;
         SpotBox.Text = "";

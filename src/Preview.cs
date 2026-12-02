@@ -46,6 +46,8 @@ internal static class Preview
             case "signal":
                 var signal = new SignalTestWindow(demo, new Store(), DemoSignalResults());
                 signal.WarmUpForPreview();
+                signal.ShowSpotsTab();
+                signal.Height = 1500; // capture the whole page
                 window = signal;
                 backdrop = Brushes.Transparent;
                 break;
@@ -56,6 +58,7 @@ internal static class Preview
                 var mapWindow = new SignalTestWindow(demo, new Store(), DemoSignalResults(), demoMap);
                 mapWindow.WarmUpForPreview();
                 mapWindow.ShowMapTab();
+                mapWindow.Height = 1500; // capture the whole page
                 window = mapWindow;
                 backdrop = Brushes.Transparent;
                 break;

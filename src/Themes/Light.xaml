@@ -6,7 +6,7 @@
     <SolidColorBrush x:Key="NeutralCardBrush" Color="#ECE9E3"/>
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1C1B19"/>
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6B6862"/>
-    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#9A968E"/>
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#7E7A72"/>
     <SolidColorBrush x:Key="DividerBrush" Color="#E2DED6"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#1C1B19"/>
     <SolidColorBrush x:Key="AccentTextBrush" Color="#F4F2EE"/>
@@ -17,7 +17,7 @@
     <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="PopupBorderBrush" Color="#E2DED6"/>
     <SolidColorBrush x:Key="ScrollThumbBrush" Color="#33000000"/>
-    <SolidColorBrush x:Key="ChargingBrush" Color="#C98200"/>
+    <SolidColorBrush x:Key="ChargingBrush" Color="#9A6200"/>
     <SolidColorBrush x:Key="FullBrush" Color="#2E9B55"/>
     <SolidColorBrush x:Key="LowBrush" Color="#D9442B"/>
     <SolidColorBrush x:Key="CloseHoverBrush" Color="#E5484D"/>

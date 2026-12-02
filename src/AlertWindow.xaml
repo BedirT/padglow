@@ -30,6 +30,17 @@
             </StackPanel>
             <StackPanel VerticalAlignment="Center" Width="70">
                 <TextBlock x:Name="Number" HorizontalAlignment="Right" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                            <Style.Triggers>
+                                <!-- Same red for low battery as everywhere else -->
+                                <DataTrigger Binding="{Binding IsLow}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource LowBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
                     <Run Text="{Binding Approx, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}"/><Run
                          Text="{Binding BatteryNumber, Mode=OneWay}" FontSize="20"/><Run Text="%" FontSize="12"
                          Foreground="{DynamicResource TextSecondaryBrush}"/>

@@ -32,8 +32,6 @@
                        Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,4,0,8" TextWrapping="Wrap"
                        Visibility="{Binding IsEmpty, Converter={StaticResource FlyoutBoolToVis}}"/>
 
-            <TextBlock Text="Battery updates in 10% steps · double-click the tray icon to open Padglow"
-                       FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,4,0,0" TextWrapping="Wrap"/>
         </StackPanel>
     </Border>
 </Window>
