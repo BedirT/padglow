@@ -117,6 +117,11 @@ public partial class MainWindow : Window
 
     private void Settings_Click(object sender, RoutedEventArgs e) => SettingsPopup.IsOpen = !SettingsPopup.IsOpen;
 
+    private void Buzz_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is PadViewModel vm) _source.Identify(vm.Id);
+    }
+
     private SignalTestWindow? _signalTest;
 
     private void SignalTest_Click(object sender, RoutedEventArgs e)

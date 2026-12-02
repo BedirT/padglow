@@ -179,4 +179,6 @@ internal sealed class DemoSource : IPadSource
     public string? Problem => null;
 
     public void Forget(string id) { }
+
+    public void Identify(string id) { }
 }

@@ -8,6 +8,8 @@ internal interface IPadSource
     List<PadState> Snapshot();
     string? Problem { get; }
     void Forget(string id);
+    /// <summary>Buzz the controller and flash its light so you can tell which one it is.</summary>
+    void Identify(string id);
 }
 
 /// <summary>Finds DualSense controllers every two seconds and keeps one reader per connected pad.</summary>
@@ -114,6 +116,13 @@ internal sealed class PadManager : IPadSource, IDisposable
             if (force || reader.LightsSent != wanted || now - reader.LightsSentUtc > LightsRefresh)
                 reader.RequestLights(state.Record.Color, state.Record.Slot);
         }
+    }
+
+    public void Identify(string id)
+    {
+        List<PadReader> readers;
+        lock (_gate) readers = _readers.Values.Where(r => r.State?.Id == id).ToList();
+        foreach (var reader in readers) reader.Identify();
     }
 
     /// <summary>Light status per controller id, for diagnostics.</summary>

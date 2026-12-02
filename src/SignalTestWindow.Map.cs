@@ -34,6 +34,7 @@ public partial class SignalTestWindow
             {
                 var cell = new Button { Style = (Style)FindResource("MapCell"), Tag = (c, r) };
                 cell.Click += Cell_Click;
+                cell.MouseRightButtonUp += Cell_RightClick;
                 MapGrid.Children.Add(cell);
             }
         if (Map.AntennaCol < 0) _placing = Antenna;
@@ -112,6 +113,7 @@ public partial class SignalTestWindow
         chip.Click += (_, _) =>
         {
             _placing = _placing == id ? null : id;
+            if (_placing == id && id != Antenna) _source.Identify(id); // buzz + flash: "this one"
             RenderChips(force: true);
             MapStatus.Text = _placing is null ? "Pick Antenna or a controller, then click a square."
                 : _placing == Antenna ? "Click the square where your antenna is."
@@ -124,7 +126,12 @@ public partial class SignalTestWindow
 
     private void Cell_Click(object sender, RoutedEventArgs e)
     {
-        if (_mapSamples is not null || _placing is null) return;
+        if (_mapSamples is not null) return;
+        if (_placing is null)
+        {
+            MapStatus.Text = "Pick Antenna or a controller first, then click its square.";
+            return;
+        }
         var (col, row) = ((int, int))((FrameworkElement)sender).Tag;
 
         if (_placing == Antenna)
@@ -152,8 +159,37 @@ public partial class SignalTestWindow
 
     // ---- Measuring -----------------------------------------------------------------------
 
+    /// <summary>Right-click: forget this square's measurement and any controller placed on it.</summary>
+    private void Cell_RightClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_mapSamples is not null) return;
+        var (col, row) = ((int, int))((FrameworkElement)sender).Tag;
+        int removed = Map.Cells.RemoveAll(c => c.Col == col && c.Row == row);
+        foreach (var id in _placed.Where(p => p.Value == (col, row)).Select(p => p.Key).ToList()) _placed.Remove(id);
+        if (removed > 0) SaveMap();
+        MapStatus.Text = $"Cleared {SquareName(col, row)}.";
+        RenderChips(force: true);
+        RenderMap();
+        e.Handled = true;
+    }
+
+    private static string SquareName(int col, int row) => $"{(char)('A' + col)}{row + 1}";
+
+    private void CancelMapMeasurement()
+    {
+        _mapSamples = null;
+        MapProgressFill.Width = 0;
+        MeasureButton.Content = "Measure placed controllers (15 s)";
+        MapStatus.Text = "Cancelled. Nothing was saved.";
+    }
+
     private void Measure_Click(object sender, RoutedEventArgs e)
     {
+        if (_mapSamples is not null)
+        {
+            CancelMapMeasurement();
+            return;
+        }
         var placed = _placed.Keys.Where(id => _pads.Any(p => p.Id == id && p.State.Connected)).ToList();
         if (placed.Count == 0)
         {
@@ -162,7 +198,7 @@ public partial class SignalTestWindow
         }
         _mapSamples = placed.ToDictionary(id => id, _ => new List<LinkQuality?>());
         _mapStartUtc = DateTime.UtcNow;
-        MeasureButton.IsEnabled = false;
+        MeasureButton.Content = "Cancel";
         MapStatus.Text = $"Measuring {placed.Count} controller{(placed.Count == 1 ? "" : "s")}… keep them where they are.";
     }
 
@@ -204,11 +240,11 @@ public partial class SignalTestWindow
         SaveMap();
 
         _mapSamples = null;
-        _placed.Clear();
-        _placing = _pads.FirstOrDefault(p => p.State.Connected)?.Id;
+        _placing = null; // placements stay, so "Measure again" re-checks the same squares
+        MeasureButton.Content = "Measure again (15 s)";
         MapProgressFill.Width = 0;
-        MeasureButton.IsEnabled = true;
-        MapStatus.Text = $"Measured {measured} square{(measured == 1 ? "" : "s")}. Move the controllers to new squares, place them again and measure.";
+        MapStatus.Text = $"Measured {measured} square{(measured == 1 ? "" : "s")}. Measure again to re-check, or move the controllers, " +
+                         "pick each one and click its new square. Right-click a square to remove it.";
         RenderChips(force: true);
         RenderMap();
     }
@@ -220,6 +256,9 @@ public partial class SignalTestWindow
                 MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
         Map.Cells.Clear();
         _placed.Clear();
+        _mapSamples = null;
+        MapProgressFill.Width = 0;
+        MeasureButton.Content = "Measure placed controllers (15 s)";
         SaveMap();
         RenderChips(force: true);
         RenderMap();
@@ -234,6 +273,7 @@ public partial class SignalTestWindow
         var okay = (SolidColorBrush)FindResource("ChargingBrush");
         var poor = (SolidColorBrush)FindResource("LowBrush");
         Color LevelColour(double score) => LinkQuality.ScoreLevel(score) switch { 0 => good.Color, 1 => okay.Color, _ => poor.Color };
+        var (suggested, suggestion) = Suggest();
 
         foreach (Button cell in MapGrid.Children)
         {
@@ -300,8 +340,72 @@ public partial class SignalTestWindow
                 cell.ToolTip = (cell.ToolTip is string t2 ? t2 + "\n" : "") + $"{placedHere.Pad.Name} is here";
             }
 
+            // Square name in the corner (A1, B2, …) so suggestions can point at it.
+            var label = CellText(SquareName(col, row), 9.5, null, bold: false);
+            label.HorizontalAlignment = HorizontalAlignment.Right;
+            label.VerticalAlignment = VerticalAlignment.Top;
+            label.Margin = new Thickness(0, 3, 6, 0);
+            label.Opacity = 0.7;
+            if (measured is not null) label.Foreground = Brushes.White;
+            else label.SetResourceReference(TextBlock.ForegroundProperty, "TextTertiaryBrush");
+            content.Children.Add(label);
+
+            // Suggested antenna square.
+            if (suggested == (col, row) && !isAntenna)
+            {
+                cell.BorderThickness = new Thickness(2.5);
+                cell.SetResourceReference(BorderBrushProperty, "ChargingBrush");
+                var hint = CellText("try antenna", 10, null, bold: true);
+                hint.VerticalAlignment = VerticalAlignment.Bottom;
+                hint.Margin = new Thickness(0, 0, 0, 4);
+                hint.SetResourceReference(TextBlock.ForegroundProperty, measured is null ? "ChargingBrush" : "AccentTextBrush");
+                if (measured is not null) hint.Foreground = Brushes.White;
+                content.Children.Add(hint);
+            }
+
             cell.Content = content;
         }
+        SuggestionText.Text = suggestion;
+    }
+
+    /// <summary>
+    /// Rough advice from the measured squares: where to play from, and where to try the antenna next.
+    /// The antenna suggestion is the centre of the measured squares, pulled towards the weak ones
+    /// (closer to where it's struggling, without abandoning the good areas).
+    /// </summary>
+    private ((int Col, int Row)? Square, string Text) Suggest()
+    {
+        var cells = Map.Cells;
+        if (cells.Count == 0)
+            return (null, "Measure a few squares and suggestions show up here.");
+
+        var best = cells.OrderByDescending(c => c.Score).Take(3)
+            .Select(c => $"{SquareName(c.Col, c.Row)} ({c.Score:0})").ToList();
+        var weak = cells.Where(c => c.Score < 85).OrderBy(c => c.Score).ToList();
+        string play = $"Best places to play from so far: {string.Join(", ", best)}.";
+
+        if (weak.Count == 0)
+            return (null, $"{play}\nEvery measured square is good, so your antenna spot works. Measure a few more squares to be sure.");
+
+        double sw = 0, sx = 0, sy = 0;
+        foreach (var c in cells)
+        {
+            double w = 100 - c.Score + 10;
+            sw += w;
+            sx += w * c.Col;
+            sy += w * c.Row;
+        }
+        var target = ((int)Math.Round(sx / sw), (int)Math.Round(sy / sw));
+        string weakList = string.Join(", ", weak.Take(3).Select(c => $"{SquareName(c.Col, c.Row)} ({c.Score:0})"));
+
+        if (target == (Map.AntennaCol, Map.AntennaRow))
+            return (null, $"{play}\nWeakest: {weakList}. The antenna is already about as central as it gets; " +
+                          "try raising it, or clearing what's between it and the weak squares.");
+
+        string move = Map.AntennaCol < 0 ? "" : $" (it's at {SquareName(Map.AntennaCol, Map.AntennaRow)} now)";
+        return (target, $"{play}\nWeakest: {weakList}.\nTry the antenna at {SquareName(target.Item1, target.Item2)}{move}: " +
+                        "closer to the weak squares while still near the good ones. Higher and in plain sight helps too. " +
+                        "Then press Start over and measure again to compare.");
     }
 
     /// <summary>Inverse-distance-weighted estimate from measured squares (null when nothing is measured).</summary>

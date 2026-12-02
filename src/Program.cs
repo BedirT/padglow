@@ -18,6 +18,20 @@ internal static class Program
         if (args.Length >= 3 && args[0] == "--preview")
             return Preview.Render(args[1], dark: args[2] == "dark", target: args.Length >= 4 ? args[3] : "window");
         if (args.Length >= 2 && args[0] == "--selftest") return SelfTest.Run(args[1]);
+        if (args.Length >= 1 && args[0] == "--buzz")
+        {
+            // Diagnostic: buzz every connected controller once, one after another.
+            var manager = new PadManager(new Store());
+            manager.ScanOnce();
+            Thread.Sleep(800);
+            foreach (var pad in manager.Snapshot().Where(p => p.Connected).OrderBy(p => p.Record.Slot))
+            {
+                manager.Identify(pad.Id);
+                Thread.Sleep(1300);
+            }
+            manager.Dispose();
+            return 0;
+        }
 
         using var mutex = new Mutex(true, @"Local\padglow-instance", out bool firstInstance);
         using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\padglow-show");

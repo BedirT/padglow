@@ -155,11 +155,26 @@ public partial class SignalTestWindow : Window
 
     private void SpotBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter && TestButton.IsEnabled) Test_Click(sender, e);
+        if (e.Key == Key.Enter && _samples is null) Test_Click(sender, e);
+    }
+
+    private void Glyph_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is SignalPadViewModel pad) _source.Identify(pad.Id);
     }
 
     private void Test_Click(object sender, RoutedEventArgs e)
     {
+        if (_samples is not null)
+        {
+            // Cancel the running test; nothing is saved.
+            _samples = null;
+            ProgressFill.Width = 0;
+            TestButton.Content = "Test this spot (30 s)";
+            SpotBox.IsEnabled = true;
+            StatusText.Text = "Cancelled. Nothing was saved.";
+            return;
+        }
         var pads = _pads.Where(p => p.State.Connected).ToList();
         if (pads.Count == 0)
         {
@@ -170,7 +185,7 @@ public partial class SignalTestWindow : Window
         _testSpot = string.IsNullOrWhiteSpace(SpotBox.Text) ? $"Spot {round}" : SpotBox.Text.Trim();
         _samples = pads.ToDictionary(p => p.Id, _ => new List<LinkQuality?>());
         _testStartUtc = DateTime.UtcNow;
-        TestButton.IsEnabled = false;
+        TestButton.Content = "Cancel";
         SpotBox.IsEnabled = false;
         _store.SaveIfDirty(); // seat labels
         StatusText.Text = $"Testing \"{_testSpot}\"… keep the controllers where they are.";
@@ -216,7 +231,7 @@ public partial class SignalTestWindow : Window
 
         _samples = null;
         ProgressFill.Width = 0;
-        TestButton.IsEnabled = true;
+        TestButton.Content = "Test this spot (30 s)";
         SpotBox.IsEnabled = true;
         SpotBox.Text = "";
         StatusText.Text = $"Done: \"{test.Spot}\" scored {test.Overall:0}. Move the antenna, name the new spot and test again.";

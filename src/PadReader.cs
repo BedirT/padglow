@@ -148,6 +148,75 @@ internal sealed class PadReader : IDisposable
     public void RequestLights(int argb, int slot) =>
         _pendingLights = new LightRequest((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb, slot);
 
+    // "Which one is this?": a short buzz with the light bar flashing white, then back to normal.
+    private long _identifyStartTicks, _identifyEndTicks;
+    private bool _identifyActive;
+
+    /// <summary>Buzz the controller for ~0.7 s and flash its light bar white.</summary>
+    public void Identify()
+    {
+        _identifyStartTicks = System.Diagnostics.Stopwatch.GetTimestamp();
+        _identifyEndTicks = _identifyStartTicks + System.Diagnostics.Stopwatch.Frequency * 7 / 10;
+    }
+
+    private void RunIdentify()
+    {
+        long now = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (!_identifyActive && _identifyStartTicks != 0 && now < _identifyEndTicks)
+        {
+            _identifyActive = true;
+            WriteEffect(rumble: 200, white: true);
+        }
+        else if (_identifyActive && now >= _identifyEndTicks)
+        {
+            _identifyActive = false;
+            _identifyStartTicks = 0;
+            WriteEffect(rumble: 0, white: false);
+            LightsSent = null; // let the light sync put its colour back straight away
+        }
+    }
+
+    /// <summary>Rumble both motors (0 = stop) and optionally set the light bar white.</summary>
+    private void WriteEffect(byte rumble, bool white)
+    {
+        bool bluetooth = Link == LinkType.Bluetooth;
+        int length = bluetooth ? Math.Max(_outputLength, 78) : Math.Max(_outputLength, 48);
+        var report = new byte[length];
+        int common;
+        if (bluetooth)
+        {
+            report[0] = 0x31;
+            report[1] = (byte)((_outputSequence++ & 0x0F) << 4);
+            report[2] = 0x10;
+            common = 3;
+        }
+        else
+        {
+            report[0] = 0x02;
+            common = 1;
+        }
+        report[common + 0] = 0x01 | 0x02; // valid_flag0: compatible vibration + haptics select
+        report[common + 2] = rumble;      // right (light) motor
+        report[common + 3] = rumble;      // left (heavy) motor
+        if (white)
+        {
+            report[common + 1] = 0x04;    // valid_flag1: light bar
+            report[common + 44] = 255;
+            report[common + 45] = 255;
+            report[common + 46] = 255;
+        }
+        if (bluetooth)
+        {
+            uint crc = Crc32.Compute(0xA2, report, 74);
+            report[74] = (byte)crc;
+            report[75] = (byte)(crc >> 8);
+            report[76] = (byte)(crc >> 16);
+            report[77] = (byte)(crc >> 24);
+        }
+        if (!Hid.WriteFile(_handle, report, report.Length, out _, IntPtr.Zero))
+            Hid.HidD_SetOutputReport(_handle, report, report.Length);
+    }
+
     // Player LED patterns used by the PS5 itself (5 LEDs under the touchpad).
     private static readonly byte[] PlayerPatterns = { 0x04, 0x0A, 0x15, 0x1B, 0x1F };
 
@@ -222,7 +291,8 @@ internal sealed class PadReader : IDisposable
             {
                 if (!Hid.ReadFile(_handle, buffer, buffer.Length, out int read, IntPtr.Zero) || read <= 0) break;
                 Parse(buffer, read);
-                if (_pendingLights is not null) WritePendingLights();
+                if (_identifyStartTicks != 0) RunIdentify();
+                else if (_pendingLights is not null) WritePendingLights();
             }
         }
         catch (Exception)
