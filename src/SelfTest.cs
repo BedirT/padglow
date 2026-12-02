@@ -97,6 +97,13 @@ internal static class SelfTest
         var est = ChargeEstimate.For(level7, t0)!.Value;
         CheckRange("~75% on PC USB after one slow step: hours to full", est.Full.TotalHours, 1.3, 2.3);
 
+        // ---- Signal score (game-feel scale), using real readings from 4 controllers on one Bluetooth chip ----
+        CheckRange("next to antenna (7.0 ms, jitter 4.3, 0% lost): good", new LinkQuality(7.0, 4.3, 0).Score, 95, 100);
+        CheckRange("far corner (12 ms, jitter 10.7, 0% lost): still good", new LinkQuality(12.2, 10.7, 0).Score, 80, 100);
+        CheckRange("3% lost updates: okay at best", new LinkQuality(7, 4, 3).Score, 55, 80);
+        CheckRange("2% lag spikes: noticeable", new LinkQuality(8, 8, 0, 2).Score, 55, 80);
+        CheckRange("really bad link (25 ms, 8% lost): poor", new LinkQuality(25, 20, 8).Score, 0, 55);
+
         lines.Add(failures == 0 ? "ALL PASSED" : $"{failures} FAILED");
         File.WriteAllLines(outPath, lines);
         return failures == 0 ? 0 : 1;

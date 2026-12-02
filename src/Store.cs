@@ -108,6 +108,8 @@ internal sealed class AppSettings
     public bool BatteryAlerts { get; set; } = true;
     /// <summary>Hide the tray icon while no controller is on; it appears as soon as one connects.</summary>
     public bool HideWhenIdle { get; set; } = true;
+    /// <summary>Which signal score formula saved results use (2 = tuned for game feel).</summary>
+    public int ScoreScale { get; set; }
 }
 
 internal sealed class StoreData
@@ -229,6 +231,16 @@ internal sealed class Store
         }
         _data.Pads = new Dictionary<string, PadRecord>(_data.Pads, StringComparer.OrdinalIgnoreCase);
         _data.Settings ??= new AppSettings();
+        if (_data.Settings.ScoreScale < 2)
+        {
+            // Rescore saved measurements with the game-feel scale (spikes weren't recorded back then).
+            foreach (var cell in _data.RoomMap?.Cells ?? new())
+                if (cell.Score > 0) cell.Score = new LinkQuality(cell.LatencyMs, 0, cell.LossPercent).Score;
+            foreach (var result in (_data.SignalTests ?? new()).SelectMany(t => t.Results))
+                if (!result.Dropped) result.Score = new LinkQuality(result.LatencyMs, result.JitterMs, result.LossPercent).Score;
+            _data.Settings.ScoreScale = 2;
+            _dirty = true;
+        }
         foreach (var record in _data.Pads.Values)
         {
             int old = Array.IndexOf(OldPalette, record.Color);
