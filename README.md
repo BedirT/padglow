@@ -87,7 +87,7 @@ So that's Padglow.
     <td valign="top">
       <img src="docs/icons/panel-bottom.svg" width="32" height="32" alt=""><br>
       <b>One quiet tray icon</b><br>
-      Click it for all your controllers. A red dot means one is low, amber means one is charging.
+      Click it for all your controllers. A red dot means one is low, green means one is charging.
     </td>
   </tr>
 </table>

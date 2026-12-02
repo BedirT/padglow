@@ -5,7 +5,7 @@ namespace Padglow;
 
 /// <summary>
 /// A single tray icon for all controllers: the padglow logo with a small status dot
-/// (red = a controller is low, amber = one is charging). Click for the flyout, double-click for the window.
+/// (red = a controller is low, green = one is charging). Click for the flyout, double-click for the window.
 /// </summary>
 internal sealed class TrayManager : IDisposable
 {

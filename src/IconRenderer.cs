@@ -53,7 +53,7 @@ internal static class IconRenderer
 
     /// <summary>
     /// The single tray icon: the app logo (faded when nothing is on), with a small status dot:
-    /// red when a controller is low, amber while one is charging. Caller frees with <see cref="DestroyIcon"/>.
+    /// red when a controller is low, green while one is charging. Caller frees with <see cref="DestroyIcon"/>.
     /// </summary>
     public static IntPtr RenderTrayIcon(int size, bool anyOn, bool low, bool charging)
     {
@@ -78,7 +78,7 @@ internal static class IconRenderer
                 }
             }
 
-            Color? dot = low ? Color.FromArgb(0xE5, 0x48, 0x4D) : charging ? Color.FromArgb(0xFF, 0xB0, 0x20) : null;
+            Color? dot = low ? Color.FromArgb(0xE5, 0x48, 0x4D) : charging ? Color.FromArgb(0x2E, 0x9B, 0x55) : null;
             if (dot is { } colour)
             {
                 float d = Math.Max(6f, size * 0.42f);
