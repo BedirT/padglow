@@ -160,6 +160,9 @@ from the Start menu.
 **Finding the best antenna spot.** Open the signal test (the signal icon in the window's title bar). Put each
 controller where someone sits and note the seat, name where the antenna is, and run a 30-second test. Move the
 antenna, test again, and Padglow ranks the spots, counting the weakest seat extra so nobody gets the laggy controller.
+The *Room map* tab goes further: the grid is your room, you put controllers on squares and measure, and each square
+turns green, amber or red. Unmeasured squares are estimated from nearby ones, so a rough map of where controllers
+work well appears after a few rounds.
 
 **Works alongside DS4Windows and Steam.** Padglow only reads the controllers, so your games and other tools carry
 on as normal. If you use DS4Windows' *Hide DS4 Controller* (HidHide), add `padglow.exe` to HidHide's allowed apps.

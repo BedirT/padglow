@@ -49,6 +49,16 @@ internal static class Preview
                 window = signal;
                 backdrop = Brushes.Transparent;
                 break;
+            case "map":
+                var demoMap = new RoomMap { AntennaCol = 1, AntennaRow = 0 };
+                foreach (var (c, r, s) in new[] { (1, 1, 98.0), (3, 1, 93.0), (5, 2, 81.0), (6, 4, 58.0), (2, 3, 90.0), (7, 1, 70.0) })
+                    demoMap.Cells.Add(new RoomMapCell { Col = c, Row = r, Score = s, LatencyMs = 4 + (100 - s) / 10, PadName = "Main" });
+                var mapWindow = new SignalTestWindow(demo, new Store(), DemoSignalResults(), demoMap);
+                mapWindow.WarmUpForPreview();
+                mapWindow.ShowMapTab();
+                window = mapWindow;
+                backdrop = Brushes.Transparent;
+                break;
             case "banner":
                 window = Banner.Build(app, demo);
                 backdrop = Brushes.Transparent;

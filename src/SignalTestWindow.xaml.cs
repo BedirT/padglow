@@ -97,7 +97,7 @@ public partial class SignalTestWindow : Window
     private DateTime _testStartUtc;
     private string _testSpot = "";
 
-    internal SignalTestWindow(IPadSource source, Store store, List<SignalTest>? demoResults = null)
+    internal SignalTestWindow(IPadSource source, Store store, List<SignalTest>? demoResults = null, RoomMap? demoMap = null)
     {
         _source = source;
         _store = store;
@@ -116,6 +116,7 @@ public partial class SignalTestWindow : Window
         };
         Tick();
         RenderResults();
+        InitMap(demoMap);
     }
 
     /// <summary>Preview helper: show some live history right away.</summary>
@@ -131,7 +132,9 @@ public partial class SignalTestWindow : Window
 
         // Keep pads that disconnect during a test visible, so you can see what happened.
         for (int i = _pads.Count - 1; i >= 0; i--)
-            if (!connected.Any(p => p.Id == _pads[i].Id) && (_samples is null || !_samples.ContainsKey(_pads[i].Id)))
+            if (!connected.Any(p => p.Id == _pads[i].Id)
+                && (_samples is null || !_samples.ContainsKey(_pads[i].Id))
+                && (_mapSamples is null || !_mapSamples.ContainsKey(_pads[i].Id)))
                 _pads.RemoveAt(i);
         foreach (var state in connected)
             if (!_pads.Any(p => p.Id == state.Id))
@@ -141,6 +144,11 @@ public partial class SignalTestWindow : Window
         NoPads.Visibility = _pads.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         if (_samples is not null) CollectTestSample(now);
+        if (MapGrid.Children.Count > 0)
+        {
+            RenderChips();
+            if (_mapSamples is not null) CollectMapSample(now);
+        }
     }
 
     // ---- Running a test ------------------------------------------------------------------

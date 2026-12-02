@@ -41,6 +41,28 @@ internal sealed class SignalResult
     public bool Dropped { get; set; }
 }
 
+/// <summary>One measured square of the room map.</summary>
+internal sealed class RoomMapCell
+{
+    public int Col { get; set; }
+    public int Row { get; set; }
+    public double Score { get; set; }
+    public double LatencyMs { get; set; }
+    public double LossPercent { get; set; }
+    public string PadName { get; set; } = "";
+    public DateTime TimeUtc { get; set; }
+}
+
+/// <summary>A rough map of the room: a grid of squares, the antenna's square, and measured squares.</summary>
+internal sealed class RoomMap
+{
+    public int Columns { get; set; } = 8;
+    public int Rows { get; set; } = 5;
+    public int AntennaCol { get; set; } = -1;
+    public int AntennaRow { get; set; } = -1;
+    public List<RoomMapCell> Cells { get; set; } = new();
+}
+
 /// <summary>One signal test round: the antenna in one spot, all connected controllers measured for 30 s.</summary>
 internal sealed class SignalTest
 {
@@ -91,6 +113,7 @@ internal sealed class StoreData
     public Dictionary<string, PadRecord> Pads { get; set; } = new();
     public AppSettings Settings { get; set; } = new();
     public List<SignalTest> SignalTests { get; set; } = new();
+    public RoomMap RoomMap { get; set; } = new();
 }
 
 /// <summary>Names, colours and last-known battery, saved to %APPDATA%\Padglow\pads.json.</summary>
@@ -118,6 +141,12 @@ internal sealed class Store
     };
 
     public AppSettings Settings => _data.Settings;
+
+    /// <summary>The saved room map (edit it, then call <see cref="MarkDirty"/> and <see cref="SaveIfDirty"/>).</summary>
+    public RoomMap RoomMap
+    {
+        get { lock (_gate) return _data.RoomMap ??= new RoomMap(); }
+    }
 
     public List<SignalTest> SignalTests()
     {

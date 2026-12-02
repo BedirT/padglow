@@ -12,6 +12,61 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
+        <!-- Pill-shaped tab / chip toggle -->
+        <Style x:Key="TabToggle" TargetType="ToggleButton">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="B" CornerRadius="16" Padding="{TemplateBinding Padding}" BorderThickness="1"
+                                Background="Transparent" BorderBrush="{DynamicResource DividerBrush}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource HoverFillBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Room map square -->
+        <Style x:Key="MapCell" TargetType="Button">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="76"/>
+            <Setter Property="Height" Value="60"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" CornerRadius="10" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Placeholder-capable text box (seat and spot names) -->
         <Style x:Key="FieldBox" TargetType="TextBox">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -101,7 +156,13 @@
         <StackPanel Margin="28,22,28,26">
             <TextBlock Text="Signal test" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="SemiBold"/>
             <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="20"
-                       Text="Find the best place for your Bluetooth antenna. Put each controller where someone sits and say where it is. Then name the antenna's spot and test it. Move only the antenna between tests, and Padglow ranks the spots for you."/>
+                       Text="See how well each controller's Bluetooth connection is doing, find the best spot for your antenna, and map where in the room the controllers work well."/>
+
+            <!-- Tabs -->
+            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                <ToggleButton x:Name="SpotsTab" Content="Antenna spots" IsChecked="True" Click="Tab_Click" Style="{StaticResource TabToggle}"/>
+                <ToggleButton x:Name="MapTab" Content="Room map" Margin="8,0,0,0" Click="Tab_Click" Style="{StaticResource TabToggle}"/>
+            </StackPanel>
 
             <!-- Controllers -->
             <TextBlock Text="Controllers" FontWeight="SemiBold" FontSize="15" Margin="0,22,0,10"/>
@@ -109,6 +170,9 @@
             <TextBlock x:Name="NoPads" Text="Turn on the controllers you want to test. They'll show up here."
                        Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,8"/>
 
+            <StackPanel x:Name="SpotsPanel">
+            <TextBlock TextWrapping="Wrap" Margin="2,8,0,0" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                       Text="Put each controller where someone sits and say where it is. Name the antenna's spot and test it. Move only the antenna between tests, and Padglow ranks the spots."/>
             <!-- Test a spot -->
             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="16" Padding="16,14" Margin="0,10,0,0">
                 <StackPanel>
@@ -144,6 +208,53 @@
             <TextBlock TextWrapping="Wrap" Margin="0,16,0,0" FontSize="12" LineHeight="18"
                        Foreground="{DynamicResource TextTertiaryBrush}"
                        Text="Tips: higher and in plain sight of the couch is usually best. Keep the antenna away from USB 3 ports, metal and the back of the PC. Swap two controllers between seats once, so you know a weak result is the seat and not the controller. The score is based on latency, how even the updates are and how many get lost; Windows doesn't share Bluetooth signal strength."/>
+            </StackPanel>
+
+            <!-- Room map -->
+            <StackPanel x:Name="MapPanel" Visibility="Collapsed">
+                <TextBlock TextWrapping="Wrap" Margin="2,8,0,0" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="19"
+                           Text="The grid is your room. Mark the antenna's square, then pick a controller and click the square where you put it. Place as many as you like, measure, then move them to new squares and measure again. Squares you haven't measured are estimated from nearby ones."/>
+
+                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="16" Padding="16,14" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Place" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,0,6"/>
+                        <WrapPanel x:Name="ChipsPanel"/>
+
+                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="0,14,0,0" HorizontalAlignment="Left">
+                            <UniformGrid x:Name="MapGrid"/>
+                        </Viewbox>
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="10" Height="10" Fill="{DynamicResource FullBrush}" Margin="0,0,5,0"/>
+                                <TextBlock Text="good" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0"/>
+                                <Ellipse Width="10" Height="10" Fill="{DynamicResource ChargingBrush}" Margin="0,0,5,0"/>
+                                <TextBlock Text="okay" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0"/>
+                                <Ellipse Width="10" Height="10" Fill="{DynamicResource LowBrush}" Margin="0,0,5,0"/>
+                                <TextBlock Text="poor" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0"/>
+                                <TextBlock Text="faded = estimate" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Click="NewMap_Click" Margin="0,0,8,0">
+                                <TextBlock Text="New map" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </Button>
+                            <Button x:Name="MeasureButton" Grid.Column="2" Style="{StaticResource PillButton}"
+                                    Content="Measure placed controllers (15 s)" Padding="16,8" Click="Measure_Click"/>
+                        </Grid>
+                        <Grid Margin="0,12,0,0" Height="6">
+                            <Border CornerRadius="3" Background="{DynamicResource HoverFillBrush}"/>
+                            <Border x:Name="MapProgressFill" CornerRadius="3" Background="{DynamicResource AccentBrush}"
+                                    HorizontalAlignment="Left" Width="0"/>
+                        </Grid>
+                        <TextBlock x:Name="MapStatus" Margin="0,8,0,0" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" Text="Start by clicking Antenna, then the square where your antenna is."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Window>
