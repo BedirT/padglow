@@ -62,6 +62,15 @@ internal static class Preview
                 window = mapWindow;
                 backdrop = Brushes.Transparent;
                 break;
+            case "colours":
+                window = new Window
+                {
+                    Content = new MainWindow(demo, new Store()).TakeColourMenuForPreview(),
+                    SizeToContent = SizeToContent.WidthAndHeight,
+                    WindowStyle = WindowStyle.None,
+                };
+                backdrop = Brushes.Gray;
+                break;
             case "banner":
                 window = Banner.Build(app, demo);
                 backdrop = Brushes.Transparent;

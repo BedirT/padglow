@@ -78,7 +78,7 @@
                                     <TextBlock Style="{StaticResource MenuGlyph}" Text="&#xE8AC;"/>
                                 </MenuItem.Icon>
                             </MenuItem>
-                            <MenuItem Header="Colours (light bar and shell)" Click="ColourMenu_Click">
+                            <MenuItem Header="Colours and lights" Click="ColourMenu_Click">
                                 <MenuItem.Icon>
                                     <TextBlock Style="{StaticResource MenuGlyph}" Text="&#xE790;"/>
                                 </MenuItem.Icon>
@@ -109,7 +109,7 @@
                             </Grid.ColumnDefinitions>
 
                             <Button x:Name="Badge" Style="{StaticResource BareButton}" Click="Badge_Click"
-                                    ToolTip="Change colours" VerticalAlignment="Top">
+                                    ToolTip="Change colours and lights" VerticalAlignment="Top">
                                 <StackPanel>
                                     <!-- Controller drawing: real shell colour + padglow-coloured light -->
                                     <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PadGlyph}"
@@ -135,10 +135,15 @@
                             </Button>
 
                             <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Top">
-                                <TextBox x:Name="NameBox" Style="{StaticResource InlineEditBox}" MaxLength="24"
-                                         Text="{Binding Name, UpdateSourceTrigger=Explicit}"
-                                         KeyDown="NameBox_KeyDown" LostKeyboardFocus="NameBox_LostKeyboardFocus"
-                                         ToolTip="Click to rename"/>
+                                <!-- Name + a dot in the light colour; the dot sits where the rename pencil appears on hover -->
+                                <DockPanel LastChildFill="False">
+                                    <TextBox x:Name="NameBox" Style="{StaticResource InlineEditBox}" MaxLength="24" MaxWidth="172"
+                                             Text="{Binding Name, UpdateSourceTrigger=Explicit}"
+                                             KeyDown="NameBox_KeyDown" LostKeyboardFocus="NameBox_LostKeyboardFocus"
+                                             ToolTip="Click to rename"/>
+                                    <Ellipse x:Name="LightDot" Width="10" Height="10" Fill="{Binding IdentityBrush}"
+                                             Margin="-21,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                </DockPanel>
                                 <!-- Connection + compact latency: "Bluetooth   ▂▄▆█ 7 ms" (details on hover) -->
                                 <StackPanel Orientation="Horizontal" Margin="7,2,0,0">
                                     <TextBlock x:Name="LinkIcon" Text="{Binding LinkGlyph}" FontFamily="{StaticResource IconFont}" FontSize="11"
@@ -248,15 +253,22 @@
                 <DataTrigger Binding="{Binding QualityLevel}" Value="2">
                     <Setter TargetName="QualityBars" Property="Foreground" Value="{DynamicResource LowBrush}"/>
                 </DataTrigger>
+                <Trigger SourceName="NameBox" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="LightDot" Property="Visibility" Value="Hidden"/>
+                </Trigger>
+                <Trigger SourceName="NameBox" Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="LightDot" Property="Visibility" Value="Hidden"/>
+                </Trigger>
                 <DataTrigger Binding="{Binding IsConnected}" Value="False">
                     <Setter TargetName="QualityRow" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="LinkIcon" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="LightDot" Property="Visibility" Value="Hidden"/>
                     <Setter TargetName="NumberPanel" Property="Opacity" Value="0.45"/>
                     <Setter TargetName="Number" Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsCharging}" Value="True">
-                    <Setter TargetName="StatusGlyph" Property="Foreground" Value="{DynamicResource ChargingBrush}"/>
-                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ChargingBrush}"/>
+                    <Setter TargetName="StatusGlyph" Property="Foreground" Value="{DynamicResource FullBrush}"/>
+                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource FullBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFull}" Value="True">
                     <Setter TargetName="StatusGlyph" Property="Foreground" Value="{DynamicResource FullBrush}"/>
@@ -461,6 +473,45 @@
                     <Button Style="{StaticResource SubtleButton}" Margin="0,4,0,0" HorizontalAlignment="Stretch"
                             Click="CustomColour_Click">
                         <TextBlock Text="Custom colour…" FontSize="13"/>
+                    </Button>
+
+                    <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,8,0,10"/>
+                    <TextBlock Text="Player lights" FontWeight="SemiBold" FontSize="13" Margin="4,0,0,2"/>
+                    <TextBlock Text="The five lights on the controller" FontSize="11" Margin="4,0,0,6"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <ItemsControl x:Name="LightsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:LightsChoice}">
+                                <Button Style="{StaticResource SubtleButton}" Click="Lights_Click" HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" Width="152">
+                                        <ItemsControl ItemsSource="{Binding Leds}" VerticalAlignment="Center" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type local:LedDot}">
+                                                    <Ellipse Width="6" Height="6" Margin="2,0" Fill="{Binding Fill}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock x:Name="LightsLabel" Text="{Binding Label}" FontSize="13" Margin="12,0,0,0"/>
+                                        <TextBlock x:Name="LightsTick" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                                   Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                    </StackPanel>
+                                </Button>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter TargetName="LightsLabel" Property="FontWeight" Value="SemiBold"/>
+                                        <Setter TargetName="LightsTick" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource SubtleButton}" HorizontalAlignment="Stretch" Click="Lights_Click">
+                        <TextBlock Text="Automatic" FontSize="13"/>
                     </Button>
 
                     <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,8,0,10"/>

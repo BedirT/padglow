@@ -91,8 +91,8 @@
                 <Setter TargetName="Row" Property="Opacity" Value="0.7"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding IsCharging}" Value="True">
-                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource ChargingBrush}"/>
-                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource ChargingBrush}"/>
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource FullBrush}"/>
+                <Setter TargetName="Status" Property="Foreground" Value="{DynamicResource FullBrush}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding IsFull}" Value="True">
                 <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource FullBrush}"/>

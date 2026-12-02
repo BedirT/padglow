@@ -112,9 +112,9 @@ internal sealed class PadManager : IPadSource, IDisposable
         foreach (var reader in readers)
         {
             if (reader.State is not { } state) continue;
-            var wanted = (state.Record.Color, state.Record.Slot);
+            var wanted = (state.Record.Color, state.Record.ShownLights);
             if (force || reader.LightsSent != wanted || now - reader.LightsSentUtc > LightsRefresh)
-                reader.RequestLights(state.Record.Color, state.Record.Slot);
+                reader.RequestLights(state.Record.Color, state.Record.ShownLights);
         }
     }
 

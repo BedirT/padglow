@@ -142,6 +142,23 @@ public partial class MainWindow : Window
         Refresh();
     }
 
+    private void Lights_Click(object sender, RoutedEventArgs e)
+    {
+        _colourTarget?.SetLights(((FrameworkElement)sender).DataContext is LightsChoice choice ? choice.Count : 0);
+        ColourPopup.IsOpen = false;
+        Refresh();
+    }
+
+    /// <summary>The colour menu's content for the first controller, outside its popup (development preview).</summary>
+    internal FrameworkElement TakeColourMenuForPreview()
+    {
+        Refresh();
+        LightsList.ItemsSource = _vm.Pads[0].LightsChoices();
+        var content = (FrameworkElement)ColourPopup.Child;
+        ColourPopup.Child = null;
+        return content;
+    }
+
     // ---- Renaming ------------------------------------------------------------------------
 
     private void NameBox_KeyDown(object sender, KeyEventArgs e)
@@ -201,6 +218,7 @@ public partial class MainWindow : Window
     {
         _colourTarget = vm ?? anchor?.DataContext as PadViewModel;
         if (_colourTarget is null || anchor is null) return;
+        LightsList.ItemsSource = _colourTarget.LightsChoices();
         ColourPopup.PlacementTarget = anchor;
         ColourPopup.IsOpen = true;
     }

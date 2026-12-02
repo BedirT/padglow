@@ -27,14 +27,12 @@ public sealed record Segment(Brush Fill, bool Pulse);
 /// <summary>One of the five player LEDs under the touchpad.</summary>
 public sealed record LedDot(Brush Fill);
 
+/// <summary>One player-light pattern in the colour menu.</summary>
+public sealed record LightsChoice(int Count, string Label, IReadOnlyList<LedDot> Leds, bool IsCurrent);
+
 /// <summary>Colours derived from a controller's identity colour, per theme.</summary>
 internal static class Tints
 {
-    private static readonly Color LightBase = Color.FromRgb(0xFF, 0xFF, 0xFF);
-    private static readonly Color DarkBase = Color.FromRgb(0x1C, 0x1C, 0x1F);
-    private static readonly Color LightNeutral = Color.FromRgb(0xEC, 0xE9, 0xE3);
-    private static readonly Color DarkNeutral = Color.FromRgb(0x1E, 0x1E, 0x21);
-
     public static Color Mix(Color a, Color b, double t) => Color.FromRgb(
         (byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
 
@@ -45,17 +43,22 @@ internal static class Tints
         return brush;
     }
 
-    public static Color Card(Color id, bool connected) => !connected
-        ? (Theme.IsDark ? DarkNeutral : LightNeutral)
-        : Theme.IsDark ? Mix(id, DarkBase, 0.84) : Mix(id, LightBase, 0.86);
+    /// <summary>Cards are neutral: red and green are kept for status only.</summary>
+    public static Color Card(bool connected) => Theme.IsDark
+        ? (connected ? Color.FromRgb(0x22, 0x22, 0x26) : Color.FromRgb(0x1A, 0x1A, 0x1D))
+        : (connected ? Color.FromRgb(0xFF, 0xFF, 0xFF) : Color.FromRgb(0xEC, 0xE9, 0xE3));
 
-    public static Color EmptySegment(Color id, bool connected) => !connected
-        ? (Theme.IsDark ? Color.FromRgb(0x2E, 0x2E, 0x33) : Color.FromRgb(0xDD, 0xD9, 0xD1))
-        : Theme.IsDark ? Mix(id, DarkBase, 0.62) : Mix(id, LightBase, 0.66);
+    public static Color EmptySegment => Theme.IsDark ? Color.FromRgb(0x36, 0x36, 0x3B) : Color.FromRgb(0xE2, 0xDE, 0xD6);
 
-    public static Color FilledSegment(Color id, bool connected) => !connected
-        ? (Theme.IsDark ? Color.FromRgb(0x5A, 0x58, 0x55) : Color.FromRgb(0xA9, 0xA5, 0x9D))
-        : id;
+    /// <summary>Grey used for the parts of a controller that is off.</summary>
+    public static Color Off => Theme.IsDark ? Color.FromRgb(0x5A, 0x58, 0x55) : Color.FromRgb(0xA9, 0xA5, 0x9D);
+
+    /// <summary>Battery bar colour: status only (plain, green while charging or full, red when low).</summary>
+    public static Color Bar(bool connected, ChargeState charge, bool low) =>
+        !connected ? Off
+        : low ? Low
+        : charge is ChargeState.Charging or ChargeState.Full ? (Theme.IsDark ? Color.FromRgb(0x5B, 0xD1, 0x7F) : Color.FromRgb(0x2E, 0x9B, 0x55))
+        : LedOn;
 
     public static Color Low => Theme.IsDark ? Color.FromRgb(0xFF, 0x6B, 0x57) : Color.FromRgb(0xD9, 0x44, 0x2B);
     public static Color LedOn => Theme.IsDark ? Color.FromRgb(0xF2, 0xF0, 0xEC) : Color.FromRgb(0x1C, 0x1B, 0x19);
@@ -268,7 +271,7 @@ public sealed class PadViewModel : Observable
 
     private void UpdateVisuals(bool connected, int level, ChargeState charge)
     {
-        string key = $"{Record.Color}|{Theme.IsDark}|{connected}|{level}|{charge}|{Record.Slot}|{Record.Body}";
+        string key = $"{Record.Color}|{Theme.IsDark}|{connected}|{level}|{charge}|{Record.ShownLights}|{Record.Body}";
         if (key == _visualKey) return;
         _visualKey = key;
 
@@ -282,10 +285,10 @@ public sealed class PadViewModel : Observable
         var id = Color.FromRgb(c.R, c.G, c.B);
         IdentityColor = id;
         IdentityBrush = Tints.Frozen(id);
-        CardBrush = Tints.Frozen(Tints.Card(id, connected));
+        CardBrush = Tints.Frozen(Tints.Card(connected));
         // The drawing mirrors the real controller: its shell in the controller's real colour (if set),
         // and its light (touchpad / light bar) in the padglow colour, dark when the controller is off.
-        var neutralOff = Tints.FilledSegment(id, false);
+        var neutralOff = Tints.Off;
         IllustrationBrush = Tints.Frozen(shell is { } s
             ? (connected ? s : Tints.Mix(s, neutralOff, 0.45))
             : (connected ? id : neutralOff));
@@ -297,8 +300,8 @@ public sealed class PadViewModel : Observable
             : shell is null ? Tints.Mix(id, Colors.White, 0.55) : id);
 
         bool low = connected && charge == ChargeState.Discharging && level is >= 0 and <= 1;
-        var filled = Tints.Frozen(low ? Tints.Low : Tints.FilledSegment(id, connected));
-        var empty = Tints.Frozen(Tints.EmptySegment(id, connected));
+        var filled = Tints.Frozen(Tints.Bar(connected, charge, low));
+        var empty = Tints.Frozen(Tints.EmptySegment);
         int bars = level < 0 ? 0 : Math.Clamp(level, 0, 10);
         if (bars == 0 && level >= 0) bars = 1; // 0–9% still shows a sliver
         bool charging = connected && charge == ChargeState.Charging;
@@ -306,10 +309,28 @@ public sealed class PadViewModel : Observable
             .Select(i => new Segment(i < bars ? filled : (charging && i == bars ? filled : empty), charging && i == bars))
             .ToList();
 
-        byte pattern = PlayerPatterns[Math.Clamp(Record.Slot, 1, 5) - 1];
-        var on = Tints.Frozen(connected ? Tints.LedOn : Tints.LedOff);
+        PlayerLeds = Leds(Record.ShownLights, connected);
+    }
+
+    private static List<LedDot> Leds(int lights, bool lit)
+    {
+        byte pattern = PlayerPatterns[lights - 1];
+        var on = Tints.Frozen(lit ? Tints.LedOn : Tints.LedOff);
         var off = Tints.Frozen(Tints.LedOff);
-        PlayerLeds = Enumerable.Range(0, 5).Select(i => new LedDot((pattern & (1 << i)) != 0 ? on : off)).ToList();
+        return Enumerable.Range(0, 5).Select(i => new LedDot((pattern & (1 << i)) != 0 ? on : off)).ToList();
+    }
+
+    /// <summary>The five player-light patterns for the colour menu, with the current one marked.</summary>
+    internal List<LightsChoice> LightsChoices() => Enumerable.Range(1, 5)
+        .Select(n => new LightsChoice(n, n == 1 ? "1 light" : $"{n} lights", Leds(n, true), n == Record.ShownLights))
+        .ToList();
+
+    /// <summary>Picks the player lights (1–5), or 0 to follow the controller's number.</summary>
+    public void SetLights(int lights)
+    {
+        Record.Lights = lights;
+        _save();
+        _visualKey = "";
     }
 
     private static string Ago(DateTime utc, DateTime now)

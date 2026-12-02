@@ -30,6 +30,10 @@ internal static class SelfTest
             lines.Add($"{(ok ? "PASS" : "FAIL")}  {name}: shown {actual}, expected {expected}");
         }
 
+        Check("player lights: automatic follows the number", new PadRecord { Slot = 3 }.ShownLights, 3);
+        Check("player lights: automatic stops at 5", new PadRecord { Slot = 8 }.ShownLights, 5);
+        Check("player lights: a picked pattern wins", new PadRecord { Slot = 3, Lights = 1 }.ShownLights, 1);
+
         const ChargeState D = ChargeState.Discharging, C = ChargeState.Charging;
 
         Check("on battery: short dip 100->95 is ignored",

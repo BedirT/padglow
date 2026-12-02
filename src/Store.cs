@@ -11,6 +11,11 @@ internal sealed class PadRecord
     public int Color { get; set; }
     /// <summary>Stable 1-based slot. Picks the tray icon (so Windows remembers its taskbar position) and default colour.</summary>
     public int Slot { get; set; }
+    /// <summary>How many player lights to show (1–5), 0 = automatic (follows the slot).</summary>
+    public int Lights { get; set; }
+    /// <summary>The player-light pattern actually shown, 1–5.</summary>
+    [JsonIgnore]
+    public int ShownLights => Lights is >= 1 and <= 5 ? Lights : Math.Clamp(Slot, 1, 5);
     public string Model { get; set; } = "";
     public int LastBattery { get; set; } = -1;
     public ChargeState LastCharge { get; set; }

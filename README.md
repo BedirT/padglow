@@ -53,7 +53,7 @@ So that's Padglow.
     <td width="33%" valign="top">
       <img src="docs/icons/lightbulb.svg" width="32" height="32" alt=""><br>
       <b>Matching lights</b><br>
-      The light bar glows in its Padglow colour and the player lights show its number.
+      The light bar glows in its Padglow colour and the player lights show its number, or the pattern you pick.
     </td>
   </tr>
   <tr>
@@ -131,7 +131,7 @@ Then:
 1. **Turn your controllers on.** If one has never been paired with this PC, hold **PS + Create** until the light
    blinks fast, then add it in *Settings → Bluetooth & devices*.
 2. **Give them names.** Click a name to rename it.
-3. **Pick colours.** Click the controller drawing to choose its light colour and its real shell colour.
+3. **Pick colours.** Click the controller drawing to choose its light colour, player lights and real shell colour.
 4. **Drag the tray icon** out of the `^` overflow onto your taskbar so it's always visible.
 5. Open settings (the gear in the title bar) and switch on **Start with Windows** if you like.
 
