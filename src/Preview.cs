@@ -14,6 +14,20 @@ internal static class Preview
     /// <summary>True while rendering a preview: windows stay off-screen.</summary>
     public static bool Rendering { get; private set; }
 
+    /// <summary>Three made-up antenna spots for previewing the signal test results.</summary>
+    private static List<SignalTest> DemoSignalResults()
+    {
+        SignalResult R(string id, string name, string seat, double score, double ms, double loss) =>
+            new() { PadId = id, PadName = name, Seat = seat, Score = score, LatencyMs = ms, JitterMs = 1, LossPercent = loss };
+        var now = DateTime.UtcNow;
+        return new List<SignalTest>
+        {
+            new() { Spot = "Behind the PC", TimeUtc = now.AddMinutes(-9), Results = { R("A1A1A1A1A1A1", "Main", "Left seat", 71, 6.8, 2.1), R("B2B2B2B2B2B2", "Guest", "Right seat", 52, 9.4, 4.6), R("C3C3C3C3C3C3", "Couch", "Floor", 80, 5.6, 1.0) } },
+            new() { Spot = "Top of the shelf", TimeUtc = now.AddMinutes(-5), Results = { R("A1A1A1A1A1A1", "Main", "Left seat", 97, 4.1, 0), R("B2B2B2B2B2B2", "Guest", "Right seat", 92, 4.4, 0.3), R("C3C3C3C3C3C3", "Couch", "Floor", 95, 4.2, 0.1) } },
+            new() { Spot = "Next to the TV", TimeUtc = now.AddMinutes(-2), Results = { R("A1A1A1A1A1A1", "Main", "Left seat", 94, 4.3, 0.2), R("B2B2B2B2B2B2", "Guest", "Right seat", 68, 6.9, 2.0), R("C3C3C3C3C3C3", "Couch", "Floor", 90, 4.6, 0.4) } },
+        };
+    }
+
     /// <param name="target">"window" (default), "flyout" or "toast".</param>
     public static int Render(string path, bool dark, string target = "window")
     {
@@ -28,6 +42,12 @@ internal static class Preview
             case "flyout":
                 window = new FlyoutWindow(demo, new Store());
                 backdrop = new SolidColorBrush(Color.FromRgb(0x5A, 0x6B, 0x7D)); // stand-in desktop
+                break;
+            case "signal":
+                var signal = new SignalTestWindow(demo, new Store(), DemoSignalResults());
+                signal.WarmUpForPreview();
+                window = signal;
+                backdrop = Brushes.Transparent;
                 break;
             case "banner":
                 window = Banner.Build(app, demo);

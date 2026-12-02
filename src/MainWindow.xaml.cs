@@ -117,6 +117,19 @@ public partial class MainWindow : Window
 
     private void Settings_Click(object sender, RoutedEventArgs e) => SettingsPopup.IsOpen = !SettingsPopup.IsOpen;
 
+    private SignalTestWindow? _signalTest;
+
+    private void SignalTest_Click(object sender, RoutedEventArgs e)
+    {
+        if (_signalTest is { IsVisible: true })
+        {
+            _signalTest.Activate();
+            return;
+        }
+        _signalTest = new SignalTestWindow(_source, _store) { Owner = this };
+        _signalTest.Show();
+    }
+
     private void Body_Click(object sender, RoutedEventArgs e)
     {
         _colourTarget?.SetBody(((FrameworkElement)sender).Tag as string ?? "");

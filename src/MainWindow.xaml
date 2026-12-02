@@ -276,6 +276,8 @@
         <!-- Title bar -->
         <DockPanel LastChildFill="False">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE701;" FontSize="14" Click="SignalTest_Click"
+                        WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Signal test: find the best antenna spot"/>
                 <Button x:Name="SettingsButton" Style="{StaticResource CaptionButton}" Content="&#xE713;" FontSize="13"
                         Click="Settings_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Settings"/>
                 <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimise_Click"

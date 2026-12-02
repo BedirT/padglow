@@ -19,6 +19,16 @@ public sealed record LinkQuality(double IntervalMs, double JitterMs, double Loss
 
     public string Word => Level switch { 0 => "steady", 1 => "a bit choppy", _ => "choppy" };
 
+    /// <summary>
+    /// Signal score out of 100: a healthy DualSense (~4 ms, even timing, nothing lost) scores ~100.
+    /// Slower updates, uneven timing and lost updates take points off; lost updates hurt most.
+    /// </summary>
+    public double Score => Math.Clamp(
+        100 - Math.Max(0, IntervalMs - 4.5) * 6 - Math.Max(0, JitterMs - 1.5) * 4 - LossPercent * 8, 0, 100);
+
+    /// <summary>0 good (85+), 1 okay (60+), 2 poor.</summary>
+    public static int ScoreLevel(double score) => score >= 85 ? 0 : score >= 60 ? 1 : 2;
+
     /// <summary>Same idea as DS4Windows' "latency": the time between the controller's input reports.</summary>
     public string Short => $"{IntervalMs:0.0} ms latency · {Word}";
 
@@ -34,7 +44,7 @@ public sealed record LinkQuality(double IntervalMs, double JitterMs, double Loss
 internal sealed class LinkQualityMeter
 {
     private const int Window = 512;
-    private static readonly long PublishEvery = Stopwatch.Frequency * 2;
+    private static readonly long PublishEvery = Stopwatch.Frequency; // once a second (signal test graphs)
 
     private readonly double[] _intervals = new double[Window];
     private int _count, _next;

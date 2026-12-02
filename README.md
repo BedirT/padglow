@@ -157,6 +157,10 @@ icon. The moment a controller turns on, its icon appears and you get a "Controll
 controller is off again, the icon goes away. You can turn this off in settings, and you can always open Padglow
 from the Start menu.
 
+**Finding the best antenna spot.** Open the signal test (the signal icon in the window's title bar). Put each
+controller where someone sits and note the seat, name where the antenna is, and run a 30-second test. Move the
+antenna, test again, and Padglow ranks the spots, counting the weakest seat extra so nobody gets the laggy controller.
+
 **Works alongside DS4Windows and Steam.** Padglow only reads the controllers, so your games and other tools carry
 on as normal. If you use DS4Windows' *Hide DS4 Controller* (HidHide), add `padglow.exe` to HidHide's allowed apps.
 

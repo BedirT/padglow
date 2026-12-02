@@ -23,6 +23,34 @@ internal sealed class PadRecord
     public List<double> ChargeStepsCharger { get; set; } = new();
     /// <summary>The controller's physical shell colour (a <see cref="BodyColours"/> key), "" = not set.</summary>
     public string Body { get; set; } = "";
+    /// <summary>Where this controller sits during a signal test ("Left seat"), "" = not set.</summary>
+    public string Seat { get; set; } = "";
+}
+
+/// <summary>One controller's result in one signal test round.</summary>
+internal sealed class SignalResult
+{
+    public string PadId { get; set; } = "";
+    public string PadName { get; set; } = "";
+    public string Seat { get; set; } = "";
+    public double Score { get; set; }
+    public double LatencyMs { get; set; }
+    public double JitterMs { get; set; }
+    public double LossPercent { get; set; }
+    /// <summary>The controller disconnected during the test.</summary>
+    public bool Dropped { get; set; }
+}
+
+/// <summary>One signal test round: the antenna in one spot, all connected controllers measured for 30 s.</summary>
+internal sealed class SignalTest
+{
+    public string Spot { get; set; } = "";
+    public DateTime TimeUtc { get; set; }
+    public List<SignalResult> Results { get; set; } = new();
+
+    /// <summary>Average of the controllers, weighted towards the weakest seat (a spot is only as good as its worst seat).</summary>
+    public double Overall => Results.Count == 0 ? 0
+        : 0.7 * Results.Average(r => r.Score) + 0.3 * Results.Min(r => r.Score);
 }
 
 /// <summary>Physical controller shell colours, picked by the user (the controller doesn't report it).</summary>
@@ -62,6 +90,7 @@ internal sealed class StoreData
 {
     public Dictionary<string, PadRecord> Pads { get; set; } = new();
     public AppSettings Settings { get; set; } = new();
+    public List<SignalTest> SignalTests { get; set; } = new();
 }
 
 /// <summary>Names, colours and last-known battery, saved to %APPDATA%\Padglow\pads.json.</summary>
@@ -89,6 +118,41 @@ internal sealed class Store
     };
 
     public AppSettings Settings => _data.Settings;
+
+    public List<SignalTest> SignalTests()
+    {
+        lock (_gate) return (_data.SignalTests ??= new()).ToList();
+    }
+
+    public void AddSignalTest(SignalTest test)
+    {
+        lock (_gate)
+        {
+            (_data.SignalTests ??= new()).Add(test);
+            _dirty = true;
+        }
+        SaveIfDirty();
+    }
+
+    public void RemoveSignalTest(SignalTest test)
+    {
+        lock (_gate)
+        {
+            _data.SignalTests?.Remove(test);
+            _dirty = true;
+        }
+        SaveIfDirty();
+    }
+
+    public void ClearSignalTests()
+    {
+        lock (_gate)
+        {
+            _data.SignalTests?.Clear();
+            _dirty = true;
+        }
+        SaveIfDirty();
+    }
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
