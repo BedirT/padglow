@@ -152,6 +152,11 @@ dotnet publish -c Release -o "$env:LOCALAPPDATA\Programs\Padglow"
 the PS button. It stays on Bluetooth and keeps working. If it was off when you plugged it in, it'll only charge
 until you press PS.
 
+**Only there when you need it.** With *Start with Windows* on, Padglow waits quietly in the background with no tray
+icon. The moment a controller turns on, its icon appears and you get a "Controller connected" pop-up; when every
+controller is off again, the icon goes away. You can turn this off in settings, and you can always open Padglow
+from the Start menu.
+
 **Works alongside DS4Windows and Steam.** Padglow only reads the controllers, so your games and other tools carry
 on as normal. If you use DS4Windows' *Hide DS4 Controller* (HidHide), add `padglow.exe` to HidHide's allowed apps.
 

@@ -386,6 +386,16 @@
                         </StackPanel>
                     </DockPanel>
 
+                    <DockPanel Margin="0,0,0,12">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding HideWhenIdle}"
+                                  VerticalAlignment="Top"/>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="Only show when a controller is on" FontSize="13"/>
+                            <TextBlock Text="The tray icon appears as soon as a controller connects. Open Padglow from the Start menu any time"
+                                       FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+
                     <DockPanel>
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}"
                                   VerticalAlignment="Top"/>

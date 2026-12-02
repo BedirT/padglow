@@ -325,6 +325,18 @@ public sealed class MainViewModel : Observable
         }
     }
 
+    public bool HideWhenIdle
+    {
+        get => _store.Settings.HideWhenIdle;
+        set
+        {
+            if (_store.Settings.HideWhenIdle == value) return;
+            _store.Settings.HideWhenIdle = value;
+            Save();
+            Raise();
+        }
+    }
+
     public bool BatteryAlerts
     {
         get => _store.Settings.BatteryAlerts;

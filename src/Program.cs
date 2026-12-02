@@ -122,7 +122,7 @@ internal sealed class PadglowHost
         _timer.Tick += (_, _) =>
         {
             var pads = _manager.Snapshot();
-            _tray.Update(pads);
+            _tray.Update(pads, _store.Settings.HideWhenIdle);
             DetectEvents(pads);
             if (++_ticks % 60 == 0)
             {
@@ -133,7 +133,7 @@ internal sealed class PadglowHost
         };
         _timer.Start();
         _manager.Start();
-        _tray.Update(_manager.Snapshot());
+        _tray.Update(_manager.Snapshot(), _store.Settings.HideWhenIdle);
 
         if (!startHidden) ShowWindow();
     }

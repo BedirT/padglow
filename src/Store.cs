@@ -54,6 +54,8 @@ internal sealed class AppSettings
     public bool ShowPopups { get; set; } = true;
     /// <summary>Quick translucent top-right alert when a controller drops past 50/30/20/10%.</summary>
     public bool BatteryAlerts { get; set; } = true;
+    /// <summary>Hide the tray icon while no controller is on; it appears as soon as one connects.</summary>
+    public bool HideWhenIdle { get; set; } = true;
 }
 
 internal sealed class StoreData

@@ -34,14 +34,18 @@ internal sealed class TrayManager : IDisposable
         {
             if (e.Button == MouseButtons.Left) OpenRequested?.Invoke();
         };
-        Update(Array.Empty<PadState>());
-        _icon.Visible = true;
+        // Shown (or kept hidden) by the first Update() call from the host.
     }
 
-    public void Update(IReadOnlyList<PadState> pads)
+    /// <param name="hideWhenIdle">Hide the icon entirely while no controller is on.</param>
+    public void Update(IReadOnlyList<PadState> pads, bool hideWhenIdle = false)
     {
         int size = SystemInformation.SmallIconSize.Width;
         var on = pads.Where(p => p.Connected).OrderBy(p => p.Record.Slot).ToList();
+
+        bool visible = !(hideWhenIdle && on.Count == 0);
+        if (_icon.Visible != visible) _icon.Visible = visible;
+        if (!visible) return;
         bool low = on.Any(p => p.Charge == ChargeState.Discharging && p.Level is >= 0 and <= 1);
         bool charging = on.Any(p => p.Charge == ChargeState.Charging);
 
