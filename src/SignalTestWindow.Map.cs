@@ -37,6 +37,11 @@ public partial class SignalTestWindow
                 cell.MouseRightButtonUp += Cell_RightClick;
                 MapGrid.Children.Add(cell);
             }
+        // Bring back where the controllers were placed last time, so "Measure again" works after reopening.
+        foreach (var (id, at) in Map.Placed ??= new())
+            if (at is { Length: 2 }) _placed[id] = (at[0], at[1]);
+        if (_placed.Count > 0) MeasureButton.Content = "Measure again (15 s)";
+
         if (Map.AntennaCol < 0) _placing = Antenna;
         RenderChips();
         RenderMap();
@@ -55,6 +60,7 @@ public partial class SignalTestWindow
 
     private void SaveMap()
     {
+        Map.Placed = _placed.ToDictionary(p => p.Key, p => new[] { p.Value.Col, p.Value.Row });
         if (_demoMap is not null) return;
         _store.MarkDirty();
         _store.SaveIfDirty();
@@ -145,6 +151,7 @@ public partial class SignalTestWindow
             foreach (var other in _placed.Where(p => p.Value == (col, row)).Select(p => p.Key).ToList())
                 _placed.Remove(other);
             _placed[_placing] = (col, row);
+            SaveMap();
         }
 
         // Move on to the next controller that hasn't been placed yet.
@@ -166,7 +173,7 @@ public partial class SignalTestWindow
         var (col, row) = ((int, int))((FrameworkElement)sender).Tag;
         int removed = Map.Cells.RemoveAll(c => c.Col == col && c.Row == row);
         foreach (var id in _placed.Where(p => p.Value == (col, row)).Select(p => p.Key).ToList()) _placed.Remove(id);
-        if (removed > 0) SaveMap();
+        SaveMap();
         MapStatus.Text = $"Cleared {SquareName(col, row)}.";
         RenderChips(force: true);
         RenderMap();
@@ -193,9 +200,18 @@ public partial class SignalTestWindow
         var placed = _placed.Keys.Where(id => _pads.Any(p => p.Id == id && p.State.Connected)).ToList();
         if (placed.Count == 0)
         {
-            MapStatus.Text = "Place at least one switched-on controller on the map first.";
+            // Nothing placed (or the placed controllers are off): start the placing flow for them.
+            var first = _pads.FirstOrDefault(p => p.State.Connected);
+            _placing = first?.Id;
+            if (first is not null) _source.Identify(first.Id);
+            MapStatus.SetResourceReference(TextBlock.ForegroundProperty, "LowBrush");
+            MapStatus.Text = first is null
+                ? "No controllers are on. Turn them on, place them on the map, then measure."
+                : $"No controllers are placed yet. {first.Pad.Name} just buzzed: click the square where it is, then the others, then Measure.";
+            RenderChips(force: true);
             return;
         }
+        MapStatus.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
         _mapSamples = placed.ToDictionary(id => id, _ => new List<LinkQuality?>());
         _mapStartUtc = DateTime.UtcNow;
         MeasureButton.Content = "Cancel";
@@ -252,17 +268,17 @@ public partial class SignalTestWindow
     private void NewMap_Click(object sender, RoutedEventArgs e)
     {
         if (Map.Cells.Count > 0 &&
-            MessageBox.Show(this, "Start a new map? Measured squares will be cleared (the antenna stays).", "Padglow",
+            MessageBox.Show(this, "Start over? Measured squares will be cleared. The antenna and where the controllers are placed stay.", "Padglow",
                 MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+        // Measured squares go; placements stay (the controllers are probably still where they were).
         Map.Cells.Clear();
-        _placed.Clear();
         _mapSamples = null;
         MapProgressFill.Width = 0;
-        MeasureButton.Content = "Measure placed controllers (15 s)";
+        MeasureButton.Content = _placed.Count > 0 ? "Measure again (15 s)" : "Measure placed controllers (15 s)";
         SaveMap();
         RenderChips(force: true);
         RenderMap();
-        MapStatus.Text = "New map. Place the controllers and measure.";
+        MapStatus.Text = _placed.Count > 0 ? "Started over. Press Measure again, or move the controllers first." : "Started over. Place the controllers and measure.";
     }
 
     // ---- Drawing -------------------------------------------------------------------------

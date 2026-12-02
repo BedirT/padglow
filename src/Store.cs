@@ -61,6 +61,8 @@ internal sealed class RoomMap
     public int AntennaCol { get; set; } = -1;
     public int AntennaRow { get; set; } = -1;
     public List<RoomMapCell> Cells { get; set; } = new();
+    /// <summary>Where each controller is placed right now: controller id → [column, row]. Kept so "Measure again" works later.</summary>
+    public Dictionary<string, int[]> Placed { get; set; } = new();
 }
 
 /// <summary>One signal test round: the antenna in one spot, all connected controllers measured for 30 s.</summary>
